@@ -15,20 +15,31 @@ export function calcularGET(tmb, fatorAtividade) {
   return tmb * fatorAtividade;
 }
 
-// Divisão de Macronutrientes: Prot 2.0g/kg | Gord 0.8g/kg | Carbs restante
-export function calcularMacros(peso, caloriasMeta) {
-  const gProteina = peso * 2.0;
-  const kcalProteina = gProteina * 4;
+// Divisão de Macronutrientes com ajuste dinâmico de Proteína e Gordura
+export function calcularMacros(peso, caloriasMeta, gKgProteina = 2.0, gKgGordura = 1.0) {
+  // 1. Proteínas: 4 kcal por grama
+  const proteinaG = Math.round(peso * gKgProteina);
+  const proteinaKcal = proteinaG * 4;
 
-  const gGordura = peso * 0.8;
-  const kcalGordura = gGordura * 9;
+  // 2. Gorduras: 9 kcal por grama
+  const gorduraG = Math.round(peso * gKgGordura);
+  const gorduraKcal = gorduraG * 9;
 
-  const kcalRestantes = caloriasMeta - (kcalProteina + kcalGordura);
-  const gCarboidrato = Math.max(0, kcalRestantes / 4);
+  // 3. Carboidratos: compensam o saldo calórico restante (4 kcal por grama)
+  const caloriasRestantes = caloriasMeta - (proteinaKcal + gorduraKcal);
+  const carboG = Math.max(0, Math.round(caloriasRestantes / 4));
+  const carboKcal = carboG * 4;
+  const gKgCarbo = (carboG / peso).toFixed(1);
+
+  // Percentuais de cada macronutriente face ao VET/caloriasMeta
+  const pctProteina = Math.round((proteinaKcal / caloriasMeta) * 100);
+  const pctGordura = Math.round((gorduraKcal / caloriasMeta) * 100);
+  const pctCarbo = Math.round((carboKcal / caloriasMeta) * 100);
 
   return {
-    proteina: { g: Math.round(gProteina), kcal: Math.round(kcalProteina) },
-    gordura: { g: Math.round(gGordura), kcal: Math.round(kcalGordura) },
-    carboidrato: { g: Math.round(gCarboidrato), kcal: Math.round(Math.max(0, kcalRestantes)) }
+    proteina: { g: proteinaG, kcal: proteinaKcal, gKg: gKgProteina, pct: pctProteina },
+    gordura: { g: gorduraG, kcal: gorduraKcal, gKg: gKgGordura, pct: pctGordura },
+    carboidrato: { g: carboG, kcal: carboKcal, gKg: gKgCarbo, pct: pctCarbo },
+    saldoNegativo: caloriasRestantes < 0
   };
 }

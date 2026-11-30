@@ -3,159 +3,2024 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Métricas | Nutrição & Performance</title>
+  <title>NUTRIÇÃO LIVRE | Izaquil Junior</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<!-- Open Graph / WhatsApp e Redes Sociais -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://portal-nutricao.vercel.app/">
-    <meta property="og:title" content="Portal de Métricas | Nutrição & Performance">
-    <meta property="og:description" content="Calculadoras antropométricas e metabólicas: TDEE, macronutrientes e gordura corporal.">
-    <meta property="og:image" content="https://portal-nutricao.vercel.app/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://portal-nutricao.vercel.app/og-image.png">
+  <!-- Open Graph / WhatsApp e Redes Sociais -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://portal-nutricao.vercel.app/">
+  <meta property="og:title" content="Portal de Métricas | Nutrição & Performance">
+  <meta property="og:description" content="Calculadoras antropométricas e metabólicas: TDEE, macronutrientes e gordura corporal.">
+  <meta property="og:image" content="https://portal-nutricao.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://portal-nutricao.vercel.app/og-image.png">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Nutrição & Performance</h1>
-      <p>Calculadoras antropométricas e metabólicas</p>
-    </header>
+  <div class="app-layout">
 
-    <nav class="tab-nav">
-      <button class="tab-btn active" data-tab="tab-macros">TDEE & Macros</button>
-      <button class="tab-btn" data-tab="tab-gordura">Gordura Corporal (US Navy)</button>
-    </nav>
+    <!-- ========================================== -->
+    <!-- BARRA LATERAL FIXA À ESQUERDA              -->
+    <!-- ========================================== -->
+    <aside class="sidebar-fixa">
+      <!-- Módulo de Foto de Perfil & Estado -->
+      <div class="perfil-avatar-box">
+        <div class="avatar-preview-wrap">
+          <img id="avatar-foto-img" src="seu-juca.jfif" alt="Foto de Perfil" />
+          <label for="upload-foto-perfil" class="avatar-edit-badge" title="Alterar foto">📷</label>
+          <input type="file" id="upload-foto-perfil" accept="image/*" hidden />
+        </div>
 
-    <!-- CALCULADORA: MACROS -->
-    <section id="tab-macros" class="tab-content active">
-      <div class="card">
-        <h2>Gasto Energético & Divisão de Macros</h2>
-        <form id="form-macros">
-          <div class="input-grid">
-            <div class="form-group">
-              <label for="sexo-macro">Sexo Biológico</label>
-              <select id="sexo-macro" required>
-                <option value="m">Masculino</option>
-                <option value="f">Feminino</option>
-              </select>
+        <div id="user-info">
+          <h4 id="user-email-display" class="sidebar-user-email">Utilizador</h4>
+          <span class="badge-status-online">Ativo</span>
+        </div>
+
+        <div id="auth-guest" class="hidden">
+          <button type="button" id="btn-abrir-auth" class="btn-acao primario">Entrar / Criar Conta</button>
+        </div>
+      </div>
+
+      <!-- Navegação Principal da Sidebar -->
+      <nav class="nav-sidebar">
+        <button type="button" class="nav-tab-btn active" data-tab="tab-dieta">
+          <span>🍏</span> Minha Dieta
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="tab-evolucao">
+          <span>📈</span> Evolução
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="tab-calculadoras">
+          <span>🧮</span> Calculadoras
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="tab-nutricionista">
+          <span>👑</span> Área do Nutricionista <span class="badge-menu-pro">PRO</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="tab-seguranca">
+          <span>🔒</span> Segurança
+        </button>
+      </nav>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL (À DIREITA)     -->
+    <!-- ========================================== -->
+    <div class="conteudo-principal">
+
+      <header id="nl-global-topbar" class="nl-global-topbar"></header>
+
+      <!-- 1. ABA: EVOLUÇÃO (Gráfico + Deltas + Registos) -->
+      <section id="tab-evolucao" class="tab-view">
+        <div class="painel-evolucao-grid">
+
+          <div class="painel-card grafico-box">
+            <div class="topo-card-flex">
+              <h3>Composição Corporal</h3>
+              <span class="badge-status">Massa Magra vs Massa Gorda</span>
             </div>
-            <div class="form-group">
-              <label for="idade-macro">Idade (anos)</label>
-              <input type="number" id="idade-macro" min="15" max="100" value="25" required>
+            <div class="canvas-wrapper">
+              <canvas id="graficoEvolucao"></canvas>
             </div>
-            <div class="form-group">
-              <label for="peso-macro">Peso Atual (kg)</label>
-              <input type="number" id="peso-macro" step="0.1" value="75" required>
+            <button type="button" id="btn-abrir-modal-aval" class="btn-acao primario larg-total" style="margin-top: 20px;">
+              ➕ Registar Nova Avaliação
+            </button>
+          </div>
+
+          <aside class="painel-card barra-deltas">
+            <div class="delta-header">
+              <h3>Progresso</h3>
             </div>
-            <div class="form-group">
-              <label for="altura-macro">Altura (cm)</label>
-              <input type="number" id="altura-macro" value="175" required>
+
+            <div class="delta-lista">
+              <div class="delta-item">
+                <div class="delta-rotulo"><span class="icone-ponto">•</span><span>Peso Corporal</span></div>
+                <strong id="delta-peso" class="delta-val">-- kg</strong>
+              </div>
+              <div class="delta-item">
+                <div class="delta-rotulo"><span class="icone-ponto">•</span><span>Gordura Corporal</span></div>
+                <strong id="delta-bf" class="delta-val">-- %</strong>
+              </div>
+              <div class="delta-item">
+                <div class="delta-rotulo"><span class="icone-ponto magra">•</span><span>Massa Muscular / Magra</span></div>
+                <strong id="delta-massa-magra" class="delta-val">-- kg</strong>
+              </div>
+              <div class="delta-item">
+                <div class="delta-rotulo"><span class="icone-ponto gorda">•</span><span>Massa Gorda</span></div>
+                <strong id="delta-massa-gorda" class="delta-val">-- kg</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Histórico e Tabela Quadriculada de Registos -->
+        <div class="painel-card margem-topo" id="resumo-atual">
+          <div class="topo-card-flex">
+            <div>
+              <h3>Histórico de Avaliações Físicas</h3>
+              <p class="txt-suave">Registo cronológico das composições corporais calculadas</p>
+            </div>
+            <div class="resumo-mini-cards" style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span class="badge-tag">Massa Magra Atual: <strong id="resumo-massa-magra" style="color:#10b981;">-- kg</strong></span>
+              <span class="badge-tag">BF% Atual: <strong id="resumo-bf" style="color:#f59e0b;">-- %</strong></span>
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="atividade-macro">Nível de Atividade Física</label>
-            <select id="atividade-macro">
-              <option value="1.2">Sedentário (pouco ou nenhum exercício)</option>
-              <option value="1.375">Leve (treino 1 a 3 dias/semana)</option>
-              <option value="1.55" selected>Moderado (treino 3 a 5 dias/semana)</option>
-              <option value="1.725">Intenso (treino diário ou pesado)</option>
-              <option value="1.9">Muito Intenso (atleta / 2x ao dia)</option>
-            </select>
+          <div class="tabela-container">
+            <table class="tabela-quadriculada">
+              <thead>
+                <tr>
+                  <th class="col-data">Data</th>
+                  <th class="col-peso">Peso Corporal</th>
+                  <th class="col-bf">Gordura (BF)</th>
+                  <th class="col-magra">Massa Muscular / Magra</th>
+                  <th class="col-gorda">Massa Gorda</th>
+                  <th class="col-acoes">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="lista-avaliacoes"></tbody>
+            </table>
+          </div>
+          <button type="button" id="btn-limpar-historico" class="btn-acao perigo-suave">Limpar Histórico</button>
+        </div>
+      </section>
+
+      <!-- 2. ABA: MINHA DIETA -->
+      <section id="tab-dieta" class="tab-view active">
+
+        <!-- BARRA SUPERIOR DE NAVEGAÇÃO ENTRE SUB-ABAS DA DIETA -->
+        <div class="dieta-subnav-bar">
+          <button type="button" id="btn-dieta-subtab-ant" class="seta-subtab-topo" title="Aba anterior" aria-label="Aba anterior">
+            &#10094;
+          </button>
+
+          <div class="dieta-subtab-indicadores">
+            <button type="button" class="subtab-pill-btn ativo" data-subtab="0">
+              1. Gasto Energético
+            </button>
+            <button type="button" class="subtab-pill-btn" data-subtab="1">2. Planejamento Alimentar</button>
+            <button type="button" id="btn-step-orcamento-calorico" class="subtab-pill-btn" data-subtab="2">3. Orçamento Calórico</button>
           </div>
 
-          <div class="form-group">
-            <label for="objetivo-macro">Estratégia Calórica</label>
-            <select id="objetivo-macro">
-              <option value="-400">Déficit Moderado (-400 kcal)</option>
-              <option value="-200">Déficit Leve (-200 kcal)</option>
-              <option value="0" selected>Manutenção (0 kcal)</option>
-              <option value="250">Superávit Limpo (+250 kcal)</option>
-              <option value="450">Superávit Alto (+450 kcal)</option>
-            </select>
-          </div>
+          <button type="button" id="btn-dieta-subtab-prox" class="seta-subtab-topo" title="Próxima aba" aria-label="Próxima aba">
+            &#10095;
+          </button>
+        </div>
 
-          <button type="submit" class="btn-calc">Calcular Metas</button>
-        </form>
+        <!-- SUB-ABA 1: GASTO ENERGÉTICO -->
+        <div id="dieta-painel-gasto" class="dieta-subtab-painel">
 
-        <div id="resultado-macros" class="results-box hidden">
-          <h3>Planejamento Energético</h3>
-          <div class="metrics-row">
-            <div><span>TMB</span><strong id="val-tmb">0 kcal</strong></div>
-            <div><span>GET / TDEE</span><strong id="val-tdee">0 kcal</strong></div>
-            <div><span>Meta Diária</span><strong id="val-meta" class="highlight">0 kcal</strong></div>
-          </div>
-          <hr>
-          <h3>Divisão de Macronutrientes</h3>
-          <div class="macros-grid">
-            <div class="macro-badge protein">
-              <span>Proteínas (2.0g/kg)</span>
-              <strong id="val-prot">0g</strong>
-              <small id="val-prot-kcal">0 kcal</small>
+          <!-- CARTÃO SUPERIOR: CALCULADORA SIMÉTRICA + RESULTADOS -->
+          <div class="painel-card">
+            <h3>Gasto Energético &amp; Divisão de Macros</h3>
+
+            <!-- Seletor de Fórmula Metabólica (Mifflin-St Jeor vs Katch-McArdle) -->
+            <div class="barra-formula-tmb">
+              <div class="campo-calc" style="flex: 1; min-width: 240px;">
+                <label for="select-formula-tmb">Fórmula da Taxa Metabólica Basal (TMB)</label>
+                <select id="select-formula-tmb">
+                  <option value="mifflin" selected>Mifflin-St Jeor (Peso Corporal Total)</option>
+                  <option value="katch">Katch-McArdle (Por Massa Magra)</option>
+                </select>
+              </div>
+
+              <div class="campo-calc hidden" id="box-massa-magra-tmb" style="min-width: 240px;">
+                <label for="input-massa-magra-tmb">
+                  Massa Magra (kg) <span id="badge-origem-mm" style="color: #00c462; font-weight: 700;"></span>
+                </label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="number" id="input-massa-magra-tmb" step="0.1" min="20" max="200" placeholder="Ex: 63.0">
+                  <button type="button" id="btn-sincronizar-mm" class="btn-acao secundario" title="Puxar último registro da aba Evolução" style="padding: 0 12px; height: 42px;">
+                    🔄
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="macro-badge fat">
-              <span>Gorduras (0.8g/kg)</span>
-              <strong id="val-gord">0g</strong>
-              <small id="val-gord-kcal">0 kcal</small>
+
+            <form id="form-macros" class="calc-grid-simetrico">
+              <!-- Linha 1: Sexo | Altura | Atividade | Slider Proteína -->
+              <div class="campo-calc">
+                <label for="sexo-macro">Sexo Biológico</label>
+                <select id="sexo-macro" required>
+                  <option value="m">Masculino</option>
+                  <option value="f">Feminino</option>
+                </select>
+              </div>
+
+              <div class="campo-calc">
+                <label for="altura-macro">Altura (cm)</label>
+                <input type="number" id="altura-macro" value="180" required>
+              </div>
+
+              <div class="campo-calc">
+                <label for="atividade-macro">Nível de Atividade Física</label>
+                <select id="atividade-macro" required>
+                  <option value="1.2">Sedentário (pouco ou nenhum exercício)</option>
+                  <option value="1.375">Leve (exercício 1 a 3 dias/semana)</option>
+                  <option value="1.55" selected>Moderado (treino 3 a 5 dias/semana)</option>
+                  <option value="1.725">Intenso (treino 6 a 7 dias/semana)</option>
+                  <option value="1.9">Muito Intenso (treino pesado 2x ao dia)</option>
+                </select>
+              </div>
+
+              <div class="slider-calc-box">
+                <div class="slider-calc-topo">
+                  <span>Proteína por peso:</span>
+                  <strong><span id="val-protein">2.0</span> g/kg</strong>
+                </div>
+                <input type="range" id="slider-protein" min="1.2" max="3.0" step="0.1" value="2.0">
+              </div>
+
+              <!-- Linha 2: Idade | Peso | Estratégia | Slider Gordura -->
+              <div class="campo-calc">
+                <label for="idade-macro">Idade (anos)</label>
+                <input type="number" id="idade-macro" value="26" required>
+              </div>
+
+              <div class="campo-calc">
+                <label for="peso-macro">Peso Atual (kg)</label>
+                <input type="number" id="peso-macro" step="0.1" value="72" required>
+              </div>
+
+              <div class="campo-calc">
+                <label for="objetivo-macro">Estratégia Calórica</label>
+                <select id="objetivo-macro" required>
+                  <option value="-700">Déficit Agressivo (-700 kcal)</option>
+                  <option value="-400" selected>Déficit Moderado (-400 kcal)</option>
+                  <option value="0">Manutenção (0 kcal)</option>
+                  <option value="300">Superávit Limpo (+300 kcal)</option>
+                  <option value="500">Superávit Agressivo (+500 kcal)</option>
+                </select>
+              </div>
+
+              <div class="slider-calc-box">
+                <div class="slider-calc-topo">
+                  <span>Gordura por peso:</span>
+                  <strong><span id="val-fat">1.0</span> g/kg</strong>
+                </div>
+                <input type="range" id="slider-fat" min="0.5" max="1.5" step="0.1" value="1.0">
+              </div>
+            </form>
+
+            <!-- Resultados em Tempo Real da Calculadora -->
+            <div id="resultado-macros" class="resultado-bloco" style="margin-top: 22px;">
+              <h4 style="margin-bottom: 12px; color: #f8fafc;">Planeamento Energético</h4>
+              <div class="grid-resumo-macros" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="macro-box"><span>TMB</span><strong id="val-tmb">1720 kcal</strong></div>
+                <div class="macro-box"><span>GET / TDEE</span><strong id="val-tdee">2666 kcal</strong></div>
+                <div class="macro-box meta"><span>Meta Diária</span><strong id="val-meta">2266 kcal</strong></div>
+              </div>
+
+              <h4 style="margin: 18px 0 12px 0; color: #f8fafc;">Divisão de Macronutrientes</h4>
+              <div class="grid-resumo-macros" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="macro-box prot"><span>Proteínas</span><strong id="val-prot">144g</strong><small id="val-prot-kcal">576 kcal</small></div>
+                <div class="macro-box gord"><span>Gorduras</span><strong id="val-gord">72g</strong><small id="val-gord-kcal">648 kcal</small></div>
+                <div class="macro-box carb"><span>Carboidratos</span><strong id="val-carb">261g</strong><small id="val-carb-kcal">1044 kcal</small></div>
+              </div>
             </div>
-            <div class="macro-badge carb">
-              <span>Carboidratos (Restante)</span>
-              <strong id="val-carb">0g</strong>
-              <small id="val-carb-kcal">0 kcal</small>
+          </div>
+
+          <!-- BOTÃO CENTRAL: GRAVA E REGISTA NO PLANEAMENTO ATIVO -->
+          <button type="button" id="btn-salvar-dieta-ativa" class="btn-acao primario larg-total" style="margin: 18px 0; padding: 14px; font-size: 1rem;">
+            Gravar Dieta no Perfil
+          </button>
+        </div>
+        <!-- FIM SUB-ABA 1 -->
+
+        <!-- SUB-ABA 2: PLANEJAMENTO CALÓRICO, DIÁRIO E ORÇAMENTO SEMANAL -->
+        <div id="dieta-painel-planejamento" class="dieta-subtab-painel hidden">
+
+          <!-- CARTÃO: PLANEJAMENTO CALÓRICO ATIVO -->
+          <div class="painel-card">
+            <div style="margin-bottom: 18px;">
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px;">
+                <h3 style="margin: 0;">Planejamento Calórico Ativo</h3>
+                <span class="badge-tag">Calculado em: <strong id="perfil-data-calculo" style="color:#10b981;">--/--/----</strong></span>
+              </div>
+            </div>
+
+            <div class="grid-resumo-macros">
+              <div class="macro-box meta">
+                <span>Meta Energética</span>
+                <strong id="perfil-meta-kcal">-- kcal</strong>
+              </div>
+              <div class="macro-box prot">
+                <span>Proteínas</span>
+                <strong id="perfil-prot">-- g</strong>
+                <small id="perfil-prot-kcal">-- kcal</small>
+              </div>
+              <div class="macro-box gord">
+                <span>Gorduras</span>
+                <strong id="perfil-gord">-- g</strong>
+                <small id="perfil-gord-kcal">-- kcal</small>
+              </div>
+              <div class="macro-box carb">
+                <span>Carboidratos</span>
+                <strong id="perfil-carb">-- g</strong>
+                <small id="perfil-carb-kcal">-- kcal</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARTÃO: DIÁRIO ALIMENTAR & DISTRIBUIÇÃO DE MACROS -->
+          <div class="painel-card margem-topo card-diario-slider" id="card-diario-refeicoes">
+            <!-- Setas Laterais de Navegação entre Dias -->
+            <button type="button" id="btn-dia-anterior" class="seta-diario-lateral seta-esq" title="Dia anterior" aria-label="Dia anterior">
+              &#10094;
+            </button>
+            <button type="button" id="btn-dia-proximo" class="seta-diario-lateral seta-dir" title="Próximo dia" aria-label="Próximo dia">
+              &#10095;
+            </button>
+
+            <div class="diario-header-wrap">
+              <div class="diario-header-top">
+                <div class="diario-titulo-grupo">
+                  <h3>Diário Alimentar &amp; Refeições</h3>
+                  <div class="diario-dia-pill">
+                    <strong id="diario-dia-titulo">Hoje</strong>
+                    <span id="diario-dia-subtitulo" class="txt-suave">13/11 • Sexta-feira</span>
+                    <span id="diario-dia-status" class="badge-dia-anotado hidden">Anotado ✓</span>
+                  </div>
+                  <button type="button" id="btn-voltar-hoje" class="btn-voltar-hoje hidden">
+                    Voltar para Hoje
+                  </button>
+                </div>
+
+                <div class="diario-controles-linha">
+                  <label for="select-qtd-refeicoes">Refeições:</label>
+                  <select id="select-qtd-refeicoes">
+                    <option value="2">2 Refeições</option>
+                    <option value="3">3 Refeições</option>
+                    <option value="4" selected>4 Refeições</option>
+                    <option value="5">5 Refeições</option>
+                    <option value="6">6 Refeições</option>
+                  </select>
+                  <button type="button" id="btn-limpar-dieta-dia" class="btn-limpar-dieta-dia" title="Remove todos os alimentos de todas as refeições deste dia">
+                    🗑️ Limpar Dieta
+                  </button>
+                  <button type="button" id="btn-gerar-dieta-equilibrada-dia" class="btn-gerar-dieta-equilibrada" title="Preenche todas as refeições automaticamente com alimentos da Tabela TACO batendo os macros">
+                    ⚡ Gerar Dieta Equilibrada
+                  </button>
+                  <button type="button" id="btn-distribuir-igual" class="btn-acao primario">
+                    Distribuir Igualmente
+                  </button>
+                </div>
+              </div>
+
+              <p class="txt-suave">Use as setas laterais para alternar os dias e acompanhar os macros de cada refeição</p>
+            </div>
+
+            <!-- Conteúdo Deslizante do Dia Selecionado -->
+            <div id="diario-slide-conteudo" class="diario-slide-conteudo">
+              <!-- Barra de Saldo Restante + Calorias Consumidas e Necessidade Diária -->
+              <div class="saldo-macros-bar">
+                <span class="saldo-titulo">Saldo Restante da Meta:</span>
+                <div class="saldo-itens">
+                  <span class="badge-tag">Consumidas: <strong id="saldo-kcal-consumidas" style="color:#00c462;">0 kcal</strong></span>
+                  <span class="badge-tag">Necessidade Diária: <strong id="saldo-kcal-meta" style="color:#f4f4f5;">0 kcal</strong></span>
+                  <span class="badge-tag">Proteína: <strong id="saldo-prot" style="color:#38bdf8;">0 g</strong></span>
+                  <span class="badge-tag">Gordura: <strong id="saldo-gord" style="color:#f59e0b;">0 g</strong></span>
+                  <span class="badge-tag">Carboidrato: <strong id="saldo-carb" style="color:#c084fc;">0 g</strong></span>
+                </div>
+              </div>
+
+              <!-- Tabela Editável de Refeições -->
+              <div class="tabela-container">
+                <table class="tabela-quadriculada">
+                  <thead>
+                    <tr>
+                      <th style="text-align: left;">Refeição</th>
+                      <th>Proteínas (g)</th>
+                      <th>Gorduras (g)</th>
+                      <th>Carboidratos (g)</th>
+                      <th>Total Calórico</th>
+                      <th>Alimentos</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lista-refeicoes-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARTÃO: ORÇAMENTO CALÓRICO SEMANAL -->
+          <div class="painel-card margem-topo card-diario-slider" id="card-orcamento-semanal">
+            <!-- Setas Laterais de Navegação entre Semanas -->
+            <button type="button" id="btn-semana-anterior" class="seta-diario-lateral seta-esq" title="Semana anterior" aria-label="Semana anterior">
+              &#10094;
+            </button>
+            <button type="button" id="btn-semana-proxima" class="seta-diario-lateral seta-dir" title="Próxima semana" aria-label="Próxima semana">
+              &#10095;
+            </button>
+
+            <div class="topo-card-flex" style="flex-wrap: wrap; gap: 12px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <h3>Orçamento Calórico Semanal</h3>
+                  <span id="badge-periodo-ciclo" class="diario-dia-pill" style="color: #00c462; font-weight: 700;">
+                    Ciclo: 7 dias corridos
+                  </span>
+                  <button type="button" id="btn-voltar-semana-atual" class="btn-voltar-hoje hidden">
+                    Semana Atual
+                  </button>
+                </div>
+                <p class="txt-suave">Ajuste dias livres ou de maior consumo; dias em déficit reduzem gorduras/carboidratos e elevam levemente a proteína</p>
+              </div>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="btn-iniciar-ciclo-hoje" class="btn-acao secundario">
+                  Iniciar Ciclo Hoje
+                </button>
+                <button type="button" id="btn-resetar-semana" class="btn-acao secundario">
+                  Resetar Semana Igual
+                </button>
+              </div>
+            </div>
+
+            <!-- Conteúdo Deslizante da Semana -->
+            <div id="orcamento-slide-conteudo" class="diario-slide-conteudo">
+              <div class="saldo-macros-bar">
+                <span class="saldo-titulo">Balanço de 7 Dias:</span>
+                <div class="saldo-itens">
+                  <span class="badge-tag">Orçamento Semanal: <strong id="orcamento-total-semana" style="color:#00c462;">0 kcal</strong></span>
+                  <span class="badge-tag">Média Diária: <strong id="orcamento-media-diaria" style="color:#f4f4f5;">0 kcal</strong></span>
+                  <span class="badge-tag">Status: <strong id="orcamento-status" style="color:#00c462;">Equilibrada ✓</strong></span>
+                </div>
+              </div>
+
+              <div class="tabela-container">
+                <table class="tabela-quadriculada">
+                  <thead>
+                    <tr>
+                      <th style="text-align: left;">Dia da Semana</th>
+                      <th>Modo</th>
+                      <th>Meta Calórica (kcal)</th>
+                      <th>Proteínas (g)</th>
+                      <th>Gorduras (g)</th>
+                      <th>Carboidratos (g)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lista-orcamento-semanal"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <!-- FIM SUB-ABA 2 -->
+      </section>
+
+      <!-- 3. ABA: CALCULADORAS (Tela Inicial com Seu Juca + Sub-abas) -->
+      <section id="tab-calculadoras" class="tab-view">
+
+        <!-- TELA INICIAL (HUB): SEU JUCA À ESQUERDA + QUADROS DE SELEÇÃO À DIREITA -->
+        <div id="calc-hub-inicial" class="nl-calc-hub-grid">
+
+          <!-- Coluna Esquerda: Seu Juca Grande -->
+          <aside class="nl-calc-hub-juca-card">
+            <div class="nl-calc-hub-balao">
+              <span class="nl-calc-hub-badge">🧡 SEU JUCA • GUIA DE CALCULADORAS</span>
+              <h3>Calculadoras Grátis 🧮</h3>
+              <p>
+                Use nossas calculadoras para descobrir seu <strong>% de Gordura</strong>, consultar <strong>Índice e Carga Glicêmica</strong>, calcular o <strong>Valor da Dieta Mensal</strong> ou comparar o <strong>Custo-Benefício de Suplementos</strong>! Escolha a calculadora desejada que eu te ensino a usar!
+              </p>
+            </div>
+            <div class="nl-calc-hub-mascote-wrap">
+              <img src="seu-caju-corpo.png" onerror="this.onerror=null;this.src='seu-juca.jfif';" alt="Seu Juca - Assistente Nutricional">
+            </div>
+          </aside>
+
+          <!-- Coluna Direita: Quadros de Seleção -->
+          <div class="nl-calc-hub-opcoes-card">
+            <div class="nl-calc-hub-opcoes-topo">
+              <h3>Escolha uma Calculadora</h3>
+              <p>Selecione a ferramenta desejada para avaliar sua composição corporal, resposta glicêmica ou o orçamento da sua dieta:</p>
+            </div>
+
+            <div class="nl-calc-hub-lista">
+              <button type="button" class="nl-calc-selecao-item borda-laranja" data-abrir-calc="calc-navy">
+                <div class="nl-calc-selecao-icone">📏</div>
+                <div class="nl-calc-selecao-info">
+                  <strong>Percentual de Gordura (US Navy)</strong>
+                  <span>Calcule seu percentual de gordura corporal (%BF) usando apenas medidas de pescoço, cintura e quadril, com registro direto na aba Evolução.</span>
+                </div>
+                <span class="nl-calc-selecao-seta">Abrir ▸</span>
+              </button>
+
+              <button type="button" class="nl-calc-selecao-item borda-verde" data-abrir-calc="calc-glicemico">
+                <div class="nl-calc-selecao-icone">🩸</div>
+                <div class="nl-calc-selecao-info">
+                  <strong>Índice Glicêmico, Carga Glicêmica &amp; Densidade</strong>
+                  <span>Avalie o impacto glicêmico real da porção consumida e a densidade energética (kcal/g) de qualquer alimento ou refeição.</span>
+                </div>
+                <span class="nl-calc-selecao-seta">Abrir ▸</span>
+              </button>
+
+              <button type="button" class="nl-calc-selecao-item borda-azul" data-abrir-calc="nl-calc-custo-dieta-container">
+                <div class="nl-calc-selecao-icone">💰</div>
+                <div class="nl-calc-selecao-info">
+                  <strong>Valor da Dieta Mensal (Base Mercado Cru)</strong>
+                  <span>Descubra quanto sua dieta anotada custa por dia e por mês, convertendo alimentos cozidos para o peso cru de compra e gerando a lista de supermercado.</span>
+                </div>
+                <span class="nl-calc-selecao-seta">Abrir ▸</span>
+              </button>
+
+              <button type="button" class="nl-calc-selecao-item borda-roxa" data-abrir-calc="calc-suplementos">
+                <div class="nl-calc-selecao-icone">⚖️</div>
+                <div class="nl-calc-selecao-info">
+                  <strong>Custo-Benefício de Suplementos</strong>
+                  <span>Compare dois suplementos (Whey, Proteína ou Creatina) pelo preço real por dose e por grama de nutriente ativo puro para saber qual compensa mais.</span>
+                </div>
+                <span class="nl-calc-selecao-seta">Abrir ▸</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- BARRA DE NAVEGAÇÃO SUPERIOR (EXIBIDA AO ENTRAR EM UMA CALCULADORA) -->
+        <nav class="sub-nav-calc hidden" id="nav-sub-calculadoras">
+          <button type="button" class="sub-calc-btn-voltar" id="btn-voltar-hub-calculadoras">◀ Todas as Calculadoras</button>
+          <button type="button" class="sub-calc-btn active" data-calc="calc-navy">Gordura Corporal (US Navy)</button>
+          <button type="button" class="sub-calc-btn" data-calc="calc-glicemico">Índice Glicêmico &amp; Densidade</button>
+          <button type="button" class="sub-calc-btn" data-calc="nl-calc-custo-dieta-container">Valor da Dieta Mensal</button>
+          <button type="button" class="sub-calc-btn" data-calc="calc-suplementos">Custo-Benefício de Suplementos</button>
+        </nav>
+
+        <!-- SUB-ABA: US NAVY -->
+        <div id="calc-navy" class="calc-view">
+          <div class="painel-card">
+            <h3>Percentual de Gordura (US Navy)</h3>
+            <form id="form-navy" class="form-grid">
+              <div class="form-group">
+                <label for="sexo-navy">Sexo Biológico</label>
+                <select id="sexo-navy" required>
+                  <option value="m">Masculino</option>
+                  <option value="f">Feminino</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="altura-navy">Altura (cm)</label>
+                <input type="number" id="altura-navy" placeholder="Ex: 175" required>
+              </div>
+
+              <div class="form-group">
+                <label for="pescoco-navy">Circunferência do Pescoço (cm)</label>
+                <input type="number" id="pescoco-navy" step="0.1" placeholder="Ex: 38" required>
+              </div>
+
+              <div class="form-group">
+                <label for="cintura-navy">Circunferência da Cintura (cm)</label>
+                <input type="number" id="cintura-navy" step="0.1" placeholder="Ex: 82" required>
+              </div>
+
+              <div class="form-group" id="grupo-quadril" style="display: none;">
+                <label for="quadril-navy">Circunferência do Quadril (cm)</label>
+                <input type="number" id="quadril-navy" step="0.1" placeholder="Ex: 95">
+              </div>
+
+              <button type="submit" class="btn-acao primario larg-total">Calcular BF%</button>
+            </form>
+
+            <!-- Quadro Destacado: Resultado US Navy -->
+            <div id="resultado-navy" class="resultado-navy-card hidden">
+              <div class="navy-card-header">
+                <span class="navy-badge">RESULTADO US NAVY</span>
+                <span class="navy-subtitulo">Percentual de Gordura Corporal Estimado</span>
+              </div>
+
+              <div class="navy-valor-destaque">
+                <strong id="val-bf">0.0%</strong>
+                <small>Gordura Corporal (BF)</small>
+              </div>
+
+              <button type="button" id="btn-enviar-avaliacao" class="btn-acao primario larg-total">
+                ➕ Registar este BF% na Aba Evolução
+              </button>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- CALCULADORA: US NAVY -->
-    <section id="tab-gordura" class="tab-content">
-      <div class="card">
-        <h2>Percentual de Gordura Corporal (US Navy)</h2>
-        <form id="form-navy">
-          <div class="input-grid">
-            <div class="form-group">
-              <label for="sexo-navy">Sexo Biológico</label>
-              <select id="sexo-navy" required>
-                <option value="m">Masculino</option>
-                <option value="f">Feminino</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="altura-navy">Altura (cm)</label>
-              <input type="number" id="altura-navy" value="175" required>
-            </div>
-            <div class="form-group">
-              <label for="pescoco-navy">Circunferência do Pescoço (cm)</label>
-              <input type="number" id="pescoco-navy" step="0.5" value="38" required>
-            </div>
-            <div class="form-group">
-              <label for="cintura-navy">Circunferência da Cintura (cm)</label>
-              <input type="number" id="cintura-navy" step="0.5" value="84" required>
-            </div>
-            <div class="form-group" id="grupo-quadril" style="display: none;">
-              <label for="quadril-navy">Circunferência do Quadril (cm)</label>
-              <input type="number" id="quadril-navy" step="0.5" value="95">
-            </div>
-          </div>
-          <button type="submit" class="btn-calc">Calcular % de Gordura</button>
-        </form>
+        <!-- SUB-ABA: ÍNDICE GLICÊMICO, CARGA GLICÊMICA E DENSIDADE CALÓRICA -->
+        <div id="calc-glicemico" class="calc-view">
+          <div class="painel-card">
+            <div class="topo-card-flex" style="flex-wrap: wrap; gap: 12px;">
+              <div>
+                <h3>Índice Glicêmico, Carga Glicêmica &amp; Densidade Calórica</h3>
+                <p class="txt-suave">Avalie o impacto glicémico da porção e a concentração energética do alimento</p>
+              </div>
 
-        <div id="resultado-navy" class="results-box hidden">
-          <div class="bf-result">
-            <span>Estimativa de Gordura Corporal</span>
-            <strong id="val-bf">0%</strong>
+              <div class="campo-calc" style="min-width: 240px;">
+                <label for="preset-alimento-ig">Alimento de Referência (Opcional)</label>
+                <select id="preset-alimento-ig">
+                  <option value="custom">Personalizado (Digitar valores)</option>
+                  <option value="73,28,130">Arroz Branco Cozido (100g)</option>
+                  <option value="50,25.8,124">Arroz Integral Cozido (100g)</option>
+                  <option value="44,20.1,86">Batata-Doce Cozida (100g)</option>
+                  <option value="78,18.5,87">Batata Inglesa Cozida (100g)</option>
+                  <option value="55,66.6,394">Aveia em Flocos (100g)</option>
+                  <option value="75,58.6,300">Pão Francês (100g)</option>
+                  <option value="85,88,352">Goma de Tapioca (100g)</option>
+                  <option value="51,26,98">Banana Prata (100g)</option>
+                  <option value="36,15.2,56">Maçã com Casca (100g)</option>
+                  <option value="29,13.6,76">Feijão Carioca Cozido (100g)</option>
+                </select>
+              </div>
+            </div>
+
+            <form id="form-glicemico" class="calc-grid-simetrico">
+              <div class="campo-calc">
+                <label for="ig-porcao">Porção Consumida (g)</label>
+                <input type="number" id="ig-porcao" step="1" min="1" value="100" required>
+              </div>
+
+              <div class="campo-calc">
+                <label for="ig-carboidratos">Carboidratos na Porção (g)</label>
+                <input type="number" id="ig-carboidratos" step="0.1" min="0" value="28" required>
+              </div>
+
+              <div class="campo-calc">
+                <label for="ig-valor">Índice Glicêmico (IG)</label>
+                <input type="number" id="ig-valor" step="1" min="0" max="115" value="73" required>
+              </div>
+
+              <div class="campo-calc">
+                <label for="ig-calorias">Calorias na Porção (kcal)</label>
+                <input type="number" id="ig-calorias" step="1" min="0" value="130" required>
+              </div>
+            </form>
+
+            <!-- Quadro de Resultados -->
+            <div id="resultado-glicemico" class="resultado-navy-card" style="margin-top: 22px; text-align: left;">
+              <div style="text-align: center; margin-bottom: 16px;">
+                <span class="navy-badge">ANÁLISE METABÓLICA &amp; ENERGÉTICA</span>
+              </div>
+
+              <div class="grid-resumo-macros" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="macro-box">
+                  <span>Índice Glicêmico (IG)</span>
+                  <strong id="res-ig-valor">73</strong>
+                  <small id="res-ig-class" style="font-weight: 700; color: #ef4444;">Alto IG (≥ 70)</small>
+                </div>
+
+                <div class="macro-box">
+                  <span>Carga Glicêmica (CG)</span>
+                  <strong id="res-cg-valor">20.4</strong>
+                  <small id="res-cg-class" style="font-weight: 700; color: #ef4444;">Alta Carga (≥ 20)</small>
+                </div>
+
+                <div class="macro-box">
+                  <span>Densidade Calórica</span>
+                  <strong id="res-dc-valor">1.30 kcal/g</strong>
+                  <small id="res-dc-class" style="font-weight: 700; color: #38bdf8;">Baixa Densidade (0.6 a 1.5)</small>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+
+        <!-- SUB-ABA: CUSTO-BENEFÍCIO DE SUPLEMENTOS -->
+        <div id="calc-suplementos" class="calc-view">
+          <div class="painel-card">
+            <h3>⚖️ Comparador de Custo-Benefício de Suplementos</h3>
+            <p class="txt-suave" style="margin-bottom: 16px;">Compare dois produtos pelo valor real de cada grama de proteína ou nutriente ativo puro.</p>
+
+            <div class="calc-grid-simetrico" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+              <div style="background:#101318; border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+                <strong style="color:#38bdf8; display:block; margin-bottom:10px;">Opção A</strong>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-a-nome">Nome do Suplemento</label>
+                  <input type="text" id="sup-a-nome" value="Whey Concentrado 900g">
+                </div>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-a-preco">Preço do Pote/Pacote (R$)</label>
+                  <input type="number" id="sup-a-preco" step="0.10" min="0" value="125.00">
+                </div>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-a-peso">Peso Total da Embalagem (g)</label>
+                  <input type="number" id="sup-a-peso" step="1" min="1" value="900">
+                </div>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-a-dose">Tamanho da Dose / Scoop (g)</label>
+                  <input type="number" id="sup-a-dose" step="0.5" min="0.5" value="30">
+                </div>
+                <div class="campo-calc">
+                  <label for="sup-a-ativo">Proteína ou Ativo na Dose (g)</label>
+                  <input type="number" id="sup-a-ativo" step="0.5" min="0.1" value="24">
+                </div>
+              </div>
+
+              <div style="background:#101318; border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px;">
+                <strong style="color:#c084fc; display:block; margin-bottom:10px;">Opção B</strong>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-b-nome">Nome do Suplemento</label>
+                  <input type="text" id="sup-b-nome" value="Whey Isolado 900g">
+                </div>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-b-preco">Preço do Pote/Pacote (R$)</label>
+                  <input type="number" id="sup-b-preco" step="0.10" min="0" value="199.00">
+                </div>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-b-peso">Peso Total da Embalagem (g)</label>
+                  <input type="number" id="sup-b-peso" step="1" min="1" value="900">
+                </div>
+                <div class="campo-calc" style="margin-bottom:10px;">
+                  <label for="sup-b-dose">Tamanho da Dose / Scoop (g)</label>
+                  <input type="number" id="sup-b-dose" step="0.5" min="0.5" value="30">
+                </div>
+                <div class="campo-calc">
+                  <label for="sup-b-ativo">Proteína ou Ativo na Dose (g)</label>
+                  <input type="number" id="sup-b-ativo" step="0.5" min="0.1" value="27">
+                </div>
+              </div>
+            </div>
+
+            <div id="resultado-suplementos" class="resultado-navy-card" style="margin-top: 20px; text-align: left;"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 4. ABA: SEGURANÇA -->
+      <section id="tab-seguranca" class="tab-view">
+        <div class="nl-seguranca-wrapper">
+
+          <!-- 1. FOTO DE PERFIL -->
+          <div class="painel-card nl-seg-card">
+            <div class="nl-seg-card-header">
+              <div>
+                <h3>1. Foto de Perfil</h3>
+                <p class="txt-suave">Personalize a imagem exibida no seu perfil e no menu lateral.</p>
+              </div>
+              <span class="nl-seg-sessao-pill">Conta: <strong id="perfil-email-logado">--</strong></span>
+            </div>
+
+            <div class="nl-seg-foto-row">
+              <div class="nl-seg-avatar-preview-wrap">
+                <img id="preview-foto-perfil" src="seu-caju-corpo.png" onerror="this.onerror=null;this.src='seu-juca.jfif';" alt="Foto de Perfil">
+              </div>
+
+              <div class="nl-seg-foto-controles">
+                <input type="file" id="input-foto-perfil" accept="image/png, image/jpeg, image/webp" hidden>
+                <div class="nl-seg-foto-botoes">
+                  <button type="button" id="btn-escolher-foto-perfil" class="btn-acao primario">📷 Escolher Nova Foto</button>
+                  <button type="button" id="btn-remover-foto-perfil" class="btn-acao secundario">↺ Restaurar Padrão</button>
+                </div>
+                <small class="txt-suave">Formatos aceitos: JPG, PNG ou WebP. A imagem é ajustada automaticamente.</small>
+                <div id="feedback-foto-perfil" class="nl-seg-feedback hidden"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. NOME NO PERFIL -->
+          <div class="painel-card nl-seg-card">
+            <div class="nl-seg-card-header">
+              <div>
+                <h3>2. Nome no Perfil</h3>
+                <p class="txt-suave">Defina como seu nome aparecerá na plataforma.</p>
+              </div>
+            </div>
+
+            <form id="form-alterar-nome-perfil" class="form-vertical">
+              <div class="campo-grupo">
+                <label for="input-nome-perfil">Nome de Exibição</label>
+                <input type="text" id="input-nome-perfil" placeholder="Digite seu nome ou apelido" maxlength="50" required>
+              </div>
+              <div class="nl-seg-acoes-linha">
+                <button type="submit" class="btn-acao primario">✓ Salvar Nome</button>
+                <span id="feedback-nome-perfil" class="nl-seg-feedback hidden"></span>
+              </div>
+            </form>
+          </div>
+
+          <!-- 3. ALTERAR SENHA (COM DUPLA CONFIRMAÇÃO) -->
+          <div class="painel-card nl-seg-card">
+            <div class="nl-seg-card-header">
+              <div>
+                <h3>3. Segurança e Senha</h3>
+                <p class="txt-suave">Digite e confirme sua nova senha para atualizar o acesso da conta.</p>
+              </div>
+            </div>
+
+            <form id="form-alterar-senha" class="form-vertical">
+              <div class="nl-seg-senhas-grid">
+                <div class="campo-grupo">
+                  <label for="nova-senha-conta">Nova Senha</label>
+                  <div class="nl-seg-senha-input-wrap">
+                    <input type="password" id="nova-senha-conta" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password">
+                    <button type="button" class="nl-btn-ver-senha" data-alvo-senha="nova-senha-conta" title="Mostrar ou ocultar senha">👁️</button>
+                  </div>
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="confirmar-senha-conta">Confirmar Nova Senha</label>
+                  <div class="nl-seg-senha-input-wrap">
+                    <input type="password" id="confirmar-senha-conta" placeholder="Repita a nova senha" required minlength="6" autocomplete="new-password">
+                    <button type="button" class="nl-btn-ver-senha" data-alvo-senha="confirmar-senha-conta" title="Mostrar ou ocultar senha">👁️</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="feedback-senha-perfil" class="nl-seg-feedback hidden"></div>
+
+              <div class="nl-seg-acoes-linha">
+                <button type="submit" class="btn-acao primario">🔒 Atualizar Senha</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 4. SAIR OU EXCLUIR CONTA -->
+          <div class="painel-card nl-seg-card nl-seg-card-critico">
+            <div class="nl-seg-card-header">
+              <div>
+                <h4>4. Encerrar Sessão ou Excluir Conta</h4>
+                <p class="txt-aviso">Saia da sua conta neste dispositivo ou remova permanentemente seus dados e histórico.</p>
+              </div>
+            </div>
+
+            <div class="botoes-alinhados">
+              <button type="button" id="btn-painel-logout" class="btn-acao secundario">🚪 Sair da Conta</button>
+              <button type="button" id="btn-painel-excluir" class="btn-acao perigo">🗑️ Excluir Conta</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 5. ABA EXCLUSIVA: ÁREA DO NUTRICIONISTA (PRO)             -->
+      <!-- ========================================================= -->
+      <section id="tab-nutricionista" class="tab-view">
+        <!-- BARRA SUPERIOR LIMPA DA ÁREA DO NUTRICIONISTA -->
+        <div class="nutri-admin-bar">
+          <div class="nutri-admin-info">
+            <span class="nutri-pro-pill">🩺 ÁREA DO NUTRICIONISTA • PRO</span>
+            <small id="nutri-status-assinatura-texto">Licença Profissional Ativa ✓</small>
+          </div>
+          <div class="nutri-admin-acoes">
+            <button type="button" id="btn-nutri-dados-crn" class="btn-nutri-ghost">
+              🪪 Meus Dados / CRN (PDF)
+            </button>
+            <button type="button" id="btn-nutri-alternar-preview" class="btn-nutri-ghost">
+              👁️ Simular Tela Bloqueada
+            </button>
+          </div>
+        </div>
+
+        <!-- GAVETA RETRÁTIL: DADOS DO NUTRICIONISTA PARA O CABEÇALHO DO PDF -->
+        <div id="nutri-dados-profissional-drawer" class="nutri-form-drawer hidden">
+          <div class="nutri-drawer-header">
+            <h4>Identificação do Nutricionista (Cabeçalho da Prescrição &amp; PDF)</h4>
+            <button type="button" id="btn-nutri-salvar-crn" class="btn-nutri-primario" style="padding:6px 14px; font-size:0.78rem;">
+              ✓ Salvar Identificação
+            </button>
+          </div>
+          <div class="nutri-form-grid-4">
+            <div class="nutri-field">
+              <label for="prof-nutri-nome">Nome Profissional</label>
+              <input type="text" id="prof-nutri-nome" placeholder="Ex: Dr. Izaquil Júnior">
+            </div>
+            <div class="nutri-field">
+              <label for="prof-nutri-crn">Registro CRN</label>
+              <input type="text" id="prof-nutri-crn" placeholder="Ex: CRN-3 00000">
+            </div>
+            <div class="nutri-field">
+              <label for="prof-nutri-especialidade">Especialidade / Atendimento</label>
+              <input type="text" id="prof-nutri-especialidade" placeholder="Nutrição Clínica &amp; Esportiva">
+            </div>
+            <div class="nutri-field">
+              <label for="prof-nutri-contato">Contato / WhatsApp / Rede Social</label>
+              <input type="text" id="prof-nutri-contato" placeholder="(15) 99999-0000 • @seuinstagram">
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. TELA DE ASSINATURA / PAYWALL (QUANDO BLOQUEADO) -->
+        <div id="nutri-paywall-view" class="nutri-paywall-card hidden">
+          <div class="nutri-paywall-header">
+            <span class="nutri-paywall-tag">🔒 RECURSO PROFISSIONAL EXCLUSIVO</span>
+            <h2>Potencialize seus Atendimentos Clínicos e Esportivos</h2>
+            <p>Gerencie prontuários completos, calcule TMB/GET por múltiplas equações, monte o diário e orçamento semanal por paciente e exporte prescrições em PDF.</p>
+          </div>
+
+          <div class="nutri-paywall-beneficios-grid">
+            <div class="nutri-beneficio-item">
+              <strong>👥 Gestão "Meus Pacientes"</strong>
+              <span>Prontuários individuais com composição corporal, dieta atual, gráficos de evolução e histórico de consultas.</span>
+            </div>
+            <div class="nutri-beneficio-item">
+              <strong>🧮 Suite Completa de TMB &amp; GET</strong>
+              <span>Mifflin-St Jeor, Harris-Benedict, Cunningham, Katch-McArdle, Tinsley, FAO/OMS, Schofield, METs e Regra de Bolso.</span>
+            </div>
+            <div class="nutri-beneficio-item">
+              <strong>🍽️ Diário TACO &amp; Orçamento Semanal por Paciente</strong>
+              <span>Use o gerador de refeições equilibradas e o orçamento semanal diretamente no perfil de cada paciente.</span>
+            </div>
+            <div class="nutri-beneficio-item">
+              <strong>📄 Prescrição em PDF + Próximas Consultas</strong>
+              <span>Lista de substituição automática, folha A4 limpa com seu CRN e calculadora de reajuste calórico para retornos.</span>
+            </div>
+          </div>
+
+          <div class="nutri-paywall-checkout-box">
+            <div class="nutri-preco-info">
+              <small>Plano Profissional Completo</small>
+              <div class="nutri-preco-valor">R$ 39,90 <span>/ mês</span></div>
+              <small>Cancele quando quiser • Acesso imediato</small>
+            </div>
+            <div class="nutri-checkout-botoes">
+              <button type="button" id="btn-assinar-nutri-pro" class="btn-nutri-primario">
+                🔓 Assinar Área do Nutricionista
+              </button>
+              <button type="button" id="btn-ativar-chave-teste" class="btn-nutri-secundario">
+                🧪 Ativar Acesso de Teste (Grátis)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. WORKSPACE PRINCIPAL DO NUTRICIONISTA -->
+        <div id="nutri-pro-workspace">
+
+          <!-- TELA INICIAL: MEUS PACIENTES -->
+          <div id="nutri-home-pacientes-view">
+            <div class="painel-card nutri-card-bloco">
+              <div class="nutri-bloco-topo">
+                <div>
+                  <h3>👥 Meus Pacientes <span id="badge-total-pacientes" class="nutri-count-pill">0</span></h3>
+                  <p>Selecione um paciente abaixo para abrir seu prontuário, calcular a dieta, montar o cardápio e gerar o PDF.</p>
+                </div>
+                <div class="nutri-pacientes-topo-acoes">
+                  <button type="button" id="btn-nutri-paciente-exemplo" class="btn-nutri-ghost">
+                    ✨ Gerar Paciente Exemplo
+                  </button>
+                  <button type="button" id="btn-nutri-abrir-form-paciente" class="btn-nutri-primario">
+                    + Novo Paciente
+                  </button>
+                </div>
+              </div>
+
+              <!-- FORMULÁRIO RETRÁTIL DE CADASTRO / EDIÇÃO DE PACIENTE -->
+              <div id="nutri-form-paciente-box" class="nutri-form-drawer hidden">
+                <div class="nutri-drawer-header">
+                  <h4 id="nutri-form-paciente-titulo">Cadastrar Novo Paciente</h4>
+                  <button type="button" id="btn-nutri-fechar-form-paciente" class="btn-nutri-ghost">Cancelar</button>
+                </div>
+
+                <input type="hidden" id="nutri-pac-id" value="">
+
+                <div class="nutri-form-grid-4">
+                  <div class="nutri-field nutri-span-2">
+                    <label for="nutri-pac-nome">Nome Completo *</label>
+                    <input type="text" id="nutri-pac-nome" placeholder="Ex: Mariana Costa Silva">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-pac-sexo">Sexo Biológico</label>
+                    <select id="nutri-pac-sexo">
+                      <option value="F">Feminino</option>
+                      <option value="M">Masculino</option>
+                    </select>
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-pac-idade">Idade (anos)</label>
+                    <input type="number" id="nutri-pac-idade" min="5" max="115" value="29">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-pac-altura">Altura (cm)</label>
+                    <input type="number" id="nutri-pac-altura" min="90" max="240" value="165">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-pac-telefone">WhatsApp / Contato</label>
+                    <input type="text" id="nutri-pac-telefone" placeholder="(15) 99999-0000">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-pac-objetivo">Objetivo Principal</label>
+                    <select id="nutri-pac-objetivo">
+                      <option value="Emagrecimento / Déficit">Emagrecimento / Déficit</option>
+                      <option value="Hipertrofia / Ganho de Massa">Hipertrofia / Ganho de Massa</option>
+                      <option value="Recomposição Corporal">Recomposição Corporal</option>
+                      <option value="Performance Esportiva">Performance Esportiva</option>
+                      <option value="Saúde & Reeducação Alimentar">Saúde &amp; Reeducação Alimentar</option>
+                    </select>
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-pac-perfil">Perfil Metabólico (TMB)</label>
+                    <select id="nutri-pac-perfil">
+                      <option value="geral">Eutrófico / População Geral</option>
+                      <option value="sobrepeso">Sobrepeso / Obesidade</option>
+                      <option value="atleta">Atleta / Hipertrofia / Força</option>
+                      <option value="clinico">Clínico / Hospitalar</option>
+                    </select>
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-pac-status">Status</label>
+                    <select id="nutri-pac-status">
+                      <option value="ativo">Ativo</option>
+                      <option value="retorno">Retorno Pendente</option>
+                      <option value="concluido">Alta / Concluído</option>
+                    </select>
+                  </div>
+                  <div class="nutri-field nutri-span-3">
+                    <label for="nutri-pac-anamnese">Anamnese Resumida / Rotina &amp; Restrições</label>
+                    <input type="text" id="nutri-pac-anamnese" placeholder="Alergias, intolerâncias, rotina de treino, horários de trabalho, medicamentos...">
+                  </div>
+                </div>
+
+                <div class="nutri-drawer-footer">
+                  <button type="button" id="btn-nutri-salvar-paciente" class="btn-nutri-primario">
+                    ✓ Salvar Paciente
+                  </button>
+                </div>
+              </div>
+
+              <!-- BUSCA E FILTRO DE PACIENTES -->
+              <div class="nutri-filtros-pacientes-row">
+                <input type="text" id="nutri-busca-paciente" class="nutri-input-busca" placeholder="🔍 Buscar paciente por nome, objetivo ou telefone...">
+                <select id="nutri-filtro-status-paciente" class="nutri-select-filtro">
+                  <option value="todos">Todos os status</option>
+                  <option value="ativo">Ativos</option>
+                  <option value="retorno">Retorno Pendente</option>
+                  <option value="concluido">Alta / Concluído</option>
+                </select>
+              </div>
+
+              <!-- LISTA DE PACIENTES -->
+              <div id="nutri-grid-pacientes" class="nutri-pacientes-cards-grid"></div>
+            </div>
+          </div>
+
+          <!-- PAINEL INTERNO DO PACIENTE SELECIONADO -->
+          <div id="nutri-paciente-hub-view" class="hidden">
+            <!-- CABEÇALHO FIXO DO PACIENTE + NAVEGAÇÃO INTERNA -->
+            <div class="painel-card nutri-card-bloco nutri-hub-header-card">
+              <div class="nutri-prontuario-topo">
+                <div class="nutri-prontuario-identidade">
+                  <button type="button" id="btn-nutri-voltar-lista-pacientes" class="btn-nutri-ghost">
+                    ← Meus Pacientes
+                  </button>
+                  <div>
+                    <div class="nutri-prontuario-nome-row">
+                      <h3 id="prontuario-pac-nome">Nome do Paciente</h3>
+                      <span id="prontuario-pac-status-badge" class="nutri-status-pill ativo">Ativo</span>
+                    </div>
+                    <p id="prontuario-pac-dados-base">—</p>
+                    <small id="prontuario-pac-anamnese" class="nutri-prontuario-obs">—</small>
+                  </div>
+                </div>
+
+                <div class="nutri-prontuario-acoes">
+                  <button type="button" id="btn-nutri-editar-pac-atual" class="btn-nutri-ghost">
+                    ✏️ Editar Paciente
+                  </button>
+                  <button type="button" id="btn-nutri-excluir-pac-atual" class="btn-nutri-danger" title="Excluir prontuário">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <!-- MENU DE ETAPAS DENTRO DO PACIENTE -->
+              <div class="nutri-pac-nav-steps">
+                <button type="button" class="nutri-pac-step-btn ativo" data-pac-step="pac-step-visao-geral">
+                  📊 1. Visão Geral &amp; Avaliação
+                </button>
+                <button type="button" class="nutri-pac-step-btn" data-pac-step="pac-step-calculo-dieta">
+                  🧮 2. Dieta (TMB &amp; GET)
+                </button>
+                <button type="button" class="nutri-pac-step-btn" data-pac-step="pac-step-diario-orcamento">
+                  🍽️ 3. Diário &amp; Orçamento Semanal
+                </button>
+                <button type="button" class="nutri-pac-step-btn" data-pac-step="pac-step-prescricao-pdf">
+                  📄 4. Prescrição &amp; PDF
+                </button>
+                <button type="button" class="nutri-pac-step-btn" data-pac-step="pac-step-proximas-consultas">
+                  🔄 5. Próximas Consultas
+                </button>
+              </div>
+            </div>
+
+            <!-- ABA 1 DO PACIENTE: VISÃO GERAL, COMPOSIÇÃO E DIETA -->
+            <div id="pac-step-visao-geral" class="nutri-pac-step-pane">
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>Composição Corporal &amp; Dieta Atual do Paciente</h3>
+                    <p>Resumo atual das medidas antropométricas e da meta energética em vigor.</p>
+                  </div>
+                  <div class="nutri-pacientes-topo-acoes">
+                    <button type="button" class="btn-nutri-secundario" data-ir-pac-step="pac-step-diario-orcamento">
+                      🍽️ Abrir Diário do Paciente
+                    </button>
+                    <button type="button" class="btn-nutri-primario" data-ir-pac-step="pac-step-calculo-dieta">
+                      🧮 Calcular / Ajustar Dieta →
+                    </button>
+                  </div>
+                </div>
+
+                <div class="nutri-prontuario-kpis-grid">
+                  <div class="nutri-kpi-box">
+                    <span>Peso Corporal Atual</span>
+                    <strong id="kpi-pac-peso">—</strong>
+                    <small id="kpi-pac-peso-delta">Sem registro anterior</small>
+                  </div>
+                  <div class="nutri-kpi-box">
+                    <span>% Gordura Corporal</span>
+                    <strong id="kpi-pac-gc">—</strong>
+                    <small id="kpi-pac-gc-delta">—</small>
+                  </div>
+                  <div class="nutri-kpi-box">
+                    <span>Massa Livre de Gordura</span>
+                    <strong id="kpi-pac-mlg">—</strong>
+                    <small id="kpi-pac-mlg-delta">—</small>
+                  </div>
+                  <div class="nutri-kpi-box">
+                    <span>Dieta Atual Vigente</span>
+                    <strong id="kpi-pac-kcal">—</strong>
+                    <small id="kpi-pac-macros">P: — | G: — | C: —</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- REGISTRAR NOVA AVALIAÇÃO FÍSICA -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>📏 Registrar Avaliação Física / Consulta</h3>
+                    <p>Adicione as medidas da consulta atual para atualizar a composição corporal e o gráfico de evolução.</p>
+                  </div>
+                </div>
+
+                <div class="nutri-form-grid-4">
+                  <div class="nutri-field">
+                    <label for="aval-pac-data">Data da Avaliação</label>
+                    <input type="date" id="aval-pac-data">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="aval-pac-peso">Peso Corporal (kg) *</label>
+                    <input type="number" id="aval-pac-peso" min="25" max="350" step="0.1" placeholder="Ex: 74.5">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="aval-pac-metodo-gc">Método de % Gordura</label>
+                    <select id="aval-pac-metodo-gc">
+                      <option value="direto">Informar % Gordura Direto</option>
+                      <option value="navy">Calcular por Circunferências (Navy)</option>
+                    </select>
+                  </div>
+                  <div class="nutri-field" id="campo-aval-gc-direto">
+                    <label for="aval-pac-gc">% Gordura Corporal</label>
+                    <input type="number" id="aval-pac-gc" min="3" max="65" step="0.1" placeholder="Ex: 18.5">
+                  </div>
+                </div>
+
+                <div id="box-aval-circunferencias" class="nutri-circ-box">
+                  <div class="nutri-circ-titulo">
+                    <span>📐 Perimetria / Circunferências (cm)</span>
+                    <small id="aval-preview-composicao">Preencha peso e medidas para pré-visualizar IMC e %GC</small>
+                  </div>
+                  <div class="nutri-form-grid-6">
+                    <div class="nutri-field">
+                      <label for="aval-circ-pescoco">Pescoço (cm)</label>
+                      <input type="number" id="aval-circ-pescoco" min="20" max="70" step="0.1" placeholder="Ex: 38">
+                    </div>
+                    <div class="nutri-field">
+                      <label for="aval-circ-cintura">Cintura (cm)</label>
+                      <input type="number" id="aval-circ-cintura" min="40" max="200" step="0.1" placeholder="Ex: 82">
+                    </div>
+                    <div class="nutri-field">
+                      <label for="aval-circ-quadril">Quadril (cm)</label>
+                      <input type="number" id="aval-circ-quadril" min="50" max="220" step="0.1" placeholder="Obrig. Fem. Navy">
+                    </div>
+                    <div class="nutri-field">
+                      <label for="aval-circ-abdomen">Abdômen (cm)</label>
+                      <input type="number" id="aval-circ-abdomen" min="40" max="200" step="0.1" placeholder="Opcional">
+                    </div>
+                    <div class="nutri-field">
+                      <label for="aval-circ-braco">Braço (cm)</label>
+                      <input type="number" id="aval-circ-braco" min="15" max="70" step="0.1" placeholder="Opcional">
+                    </div>
+                    <div class="nutri-field">
+                      <label for="aval-circ-coxa">Coxa (cm)</label>
+                      <input type="number" id="aval-circ-coxa" min="30" max="110" step="0.1" placeholder="Opcional">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="nutri-form-grid-4" style="margin-top: 10px;">
+                  <div class="nutri-field nutri-span-3">
+                    <label for="aval-pac-obs">Observações / Evolução Relatada na Consulta</label>
+                    <input type="text" id="aval-pac-obs" placeholder="Ex: Excelente adesão ao plano, melhora na disposição e redução de medidas.">
+                  </div>
+                  <div class="nutri-field" style="justify-content: flex-end;">
+                    <button type="button" id="btn-nutri-salvar-avaliacao" class="btn-nutri-primario" style="height:36px;">
+                      ✓ Salvar Avaliação
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GRÁFICO E HISTÓRICO DO PACIENTE -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>📈 Curva de Evolução Corporal</h3>
+                    <p>Histórico visual de Peso Total, Massa Livre de Gordura e Massa Gorda do paciente.</p>
+                  </div>
+                </div>
+                <div class="nutri-chart-container">
+                  <canvas id="canvas-evolucao-paciente"></canvas>
+                </div>
+              </div>
+
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>🗂️ Histórico de Avaliações do Paciente</h3>
+                  </div>
+                </div>
+                <div class="nutri-tabela-scroll">
+                  <table class="nutri-tabela-historico">
+                    <thead>
+                      <tr>
+                        <th>Data</th>
+                        <th>Peso</th>
+                        <th>Variação</th>
+                        <th>% Gordura</th>
+                        <th>Massa Magra</th>
+                        <th>Cintura / IMC</th>
+                        <th>Dieta Vigente</th>
+                        <th>Observações</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-historico-avaliacoes-paciente"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- ABA 2 DO PACIENTE: DIETA (CÁLCULO TMB, GET & MACROS) -->
+            <div id="pac-step-calculo-dieta" class="nutri-pac-step-pane hidden">
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>Parâmetros Antropométricos para o Cálculo</h3>
+                    <p>Sincronizado automaticamente com a ficha e última avaliação do paciente selecionado.</p>
+                  </div>
+                  <span id="nutri-imc-mlg-badge" class="nutri-metrica-destaque">IMC: —</span>
+                </div>
+
+                <div class="nutri-form-grid-6">
+                  <div class="nutri-field">
+                    <label for="nutri-calc-sexo">Sexo Biológico</label>
+                    <select id="nutri-calc-sexo">
+                      <option value="M">Masculino</option>
+                      <option value="F">Feminino</option>
+                    </select>
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-calc-idade">Idade (anos)</label>
+                    <input type="number" id="nutri-calc-idade" min="10" max="110" value="28">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-calc-peso">Peso Atual (kg)</label>
+                    <input type="number" id="nutri-calc-peso" min="25" max="350" step="0.1" value="78">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-calc-altura">Altura (cm)</label>
+                    <input type="number" id="nutri-calc-altura" min="100" max="240" value="176">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-calc-gc">% Gordura</label>
+                    <input type="number" id="nutri-calc-gc" min="3" max="65" step="0.1" placeholder="Opcional">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-calc-perfil">Perfil Metabólico</label>
+                    <select id="nutri-calc-perfil">
+                      <option value="geral">Eutrófico / Geral</option>
+                      <option value="sobrepeso">Sobrepeso / Obesidade</option>
+                      <option value="atleta">Atleta / Hipertrofia</option>
+                      <option value="clinico">Clínico / Hospitalar</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- EQUAÇÕES DE TMB -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>1. Taxa Metabólica Basal (TMB) Utilizada no Paciente</h3>
+                    <p>Escolha a fórmula que melhor se adapta à individualidade biológica do paciente.</p>
+                  </div>
+                  <span id="nutri-tmb-selecionada-badge" class="nutri-metrica-destaque verde">TMB Ativa: Mifflin-St Jeor</span>
+                </div>
+                <div id="nutri-lista-formulas-tmb" class="nutri-tmb-cards-grid"></div>
+              </div>
+
+              <!-- MÉTODOS DE GET -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>2. Cálculo Energético (GET) Utilizado no Paciente</h3>
+                    <p>Selecione o método de gasto energético total para definir o ponto de partida da dieta.</p>
+                  </div>
+                </div>
+
+                <div class="nutri-get-metodos-grid">
+                  <div class="nutri-get-metodo-card ativo" data-metodo-get="naf">
+                    <div class="nutri-metodo-topo">
+                      <strong>Método A • Fator Atividade (NAF)</strong>
+                      <button type="button" class="btn-selecionar-metodo-get ativo" data-metodo-get="naf">Selecionado ✓</button>
+                    </div>
+                    <div class="nutri-field">
+                      <label for="nutri-get-naf">Nível de Atividade Física</label>
+                      <select id="nutri-get-naf">
+                        <option value="1.2">1.20 — Sedentário</option>
+                        <option value="1.375">1.375 — Levemente ativo (1–3x/sem)</option>
+                        <option value="1.55" selected>1.55 — Moderadamente ativo (3–5x/sem)</option>
+                        <option value="1.725">1.725 — Muito ativo (6–7x/sem)</option>
+                        <option value="1.9">1.90 — Atleta / Extremo</option>
+                      </select>
+                    </div>
+                    <div class="nutri-field">
+                      <label for="nutri-get-injuria">Fator Clínico / Injúria</label>
+                      <select id="nutri-get-injuria">
+                        <option value="1.0" selected>1.00 — Saudável / Ambulatorial</option>
+                        <option value="1.1">1.10 — Pós-operatório / Leve</option>
+                        <option value="1.2">1.20 — Trauma / Infecção moderada</option>
+                        <option value="1.3">1.30 — Hipermetabolismo</option>
+                      </select>
+                    </div>
+                    <div class="nutri-metodo-resultado">
+                      <span>GET Estimado:</span>
+                      <strong id="nutri-res-get-naf">0 kcal</strong>
+                    </div>
+                  </div>
+
+                  <div class="nutri-get-metodo-card" data-metodo-get="mets">
+                    <div class="nutri-metodo-topo">
+                      <strong>Método B • TMB + Treino (METs)</strong>
+                      <button type="button" class="btn-selecionar-metodo-get" data-metodo-get="mets">Usar este</button>
+                    </div>
+                    <div class="nutri-get-mini-grid">
+                      <div class="nutri-field">
+                        <label for="nutri-mets-base">NAF Rotina</label>
+                        <select id="nutri-mets-base">
+                          <option value="1.2" selected>1.20 (Sentado)</option>
+                          <option value="1.3">1.30 (Em pé)</option>
+                          <option value="1.4">1.40 (Ativo)</option>
+                        </select>
+                      </div>
+                      <div class="nutri-field">
+                        <label for="nutri-mets-valor">MET do Treino</label>
+                        <select id="nutri-mets-valor">
+                          <option value="4.5">4.5 — Caminhada</option>
+                          <option value="6.0" selected>6.0 — Musculação</option>
+                          <option value="8.0">8.0 — Corrida / Cross</option>
+                          <option value="10.0">10.0 — Luta / Intenso</option>
+                        </select>
+                      </div>
+                      <div class="nutri-field">
+                        <label for="nutri-mets-min">Min / Treino</label>
+                        <input type="number" id="nutri-mets-min" min="0" max="300" value="60">
+                      </div>
+                      <div class="nutri-field">
+                        <label for="nutri-mets-freq">Dias / Semana</label>
+                        <input type="number" id="nutri-mets-freq" min="0" max="14" value="5">
+                      </div>
+                    </div>
+                    <div class="nutri-metodo-resultado">
+                      <span id="nutri-mets-detalhe">Treino: +0 kcal/dia</span>
+                      <strong id="nutri-res-get-mets">0 kcal</strong>
+                    </div>
+                  </div>
+
+                  <div class="nutri-get-metodo-card" data-metodo-get="bolso">
+                    <div class="nutri-metodo-topo">
+                      <strong>Método C • Regra de Bolso (kcal/kg)</strong>
+                      <button type="button" class="btn-selecionar-metodo-get" data-metodo-get="bolso">Usar este</button>
+                    </div>
+                    <div class="nutri-field">
+                      <label for="nutri-bolso-kcalkg">Kcal por kg de peso</label>
+                      <input type="number" id="nutri-bolso-kcalkg" min="15" max="60" value="32">
+                    </div>
+                    <div class="nutri-field">
+                      <label for="nutri-bolso-tipo-peso">Base de Peso</label>
+                      <select id="nutri-bolso-tipo-peso">
+                        <option value="atual" selected>Peso Corporal Atual</option>
+                        <option value="ajustado">Peso Ajustado (IMC ≥ 30)</option>
+                      </select>
+                    </div>
+                    <div class="nutri-metodo-resultado">
+                      <span id="nutri-bolso-peso-usado">Base: 78.0 kg</span>
+                      <strong id="nutri-res-get-bolso">0 kcal</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RESULTADO EM MACROS E BOTÃO "UTILIZAR MACROS" -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>3. Resultado da Dieta em Macronutrientes</h3>
+                    <p>Defina o déficit/superávit e clique em <strong>Utilizar Macros</strong> para montar o Diário Alimentar e Orçamento Semanal deste paciente.</p>
+                  </div>
+                  <button type="button" id="btn-nutri-utilizar-macros" class="btn-nutri-primario btn-nutri-cta-grande">
+                    ✓ Utilizar Macros no Diário do Paciente →
+                  </button>
+                </div>
+
+                <div class="nutri-sintese-grid">
+                  <div class="nutri-field">
+                    <label for="nutri-meta-objetivo">Objetivo Calórico (kcal vs. GET)</label>
+                    <select id="nutri-meta-objetivo">
+                      <option value="-600">Déficit Acentuado (-600 kcal)</option>
+                      <option value="-500">Déficit Moderado (-500 kcal)</option>
+                      <option value="-350">Déficit Leve (-350 kcal)</option>
+                      <option value="0" selected>Manutenção / Recomposição (0 kcal)</option>
+                      <option value="300">Superávit Limpo (+300 kcal)</option>
+                      <option value="500">Superávit Hipercalórico (+500 kcal)</option>
+                    </select>
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-macro-prot-kg">Proteína (g/kg)</label>
+                    <input type="number" id="nutri-macro-prot-kg" min="0.8" max="4.0" step="0.1" value="2.0">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="nutri-macro-gord-kg">Gordura (g/kg)</label>
+                    <input type="number" id="nutri-macro-gord-kg" min="0.4" max="2.0" step="0.1" value="0.8">
+                  </div>
+                  <div class="nutri-resumo-final-pill">
+                    <span>Meta Calórica do Paciente</span>
+                    <strong id="nutri-prescricao-kcal-final">0 kcal</strong>
+                  </div>
+                </div>
+
+                <div class="nutri-macros-resultado-bar">
+                  <div class="nutri-macro-card prot">
+                    <span>Proteínas</span>
+                    <strong id="nutri-prescricao-prot">0 g</strong>
+                    <small id="nutri-prescricao-prot-det">2.0 g/kg • 0%</small>
+                  </div>
+                  <div class="nutri-macro-card gord">
+                    <span>Gorduras</span>
+                    <strong id="nutri-prescricao-gord">0 g</strong>
+                    <small id="nutri-prescricao-gord-det">0.8 g/kg • 0%</small>
+                  </div>
+                  <div class="nutri-macro-card carb">
+                    <span>Carboidratos</span>
+                    <strong id="nutri-prescricao-carb">0 g</strong>
+                    <small id="nutri-prescricao-carb-det">0.0 g/kg • 0%</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ABA 3 DO PACIENTE: DIÁRIO ALIMENTAR & ORÇAMENTO -->
+            <div id="pac-step-diario-orcamento" class="nutri-pac-step-pane hidden">
+              <div class="nutri-diario-paciente-toolbar">
+                <div class="nutri-diario-subswitch">
+                  <button type="button" class="btn-nutri-vista-diario ativo" data-vista-diario-pac="ambos">
+                    📋 Ver Diário + Orçamento Semanal
+                  </button>
+                  <button type="button" class="btn-nutri-vista-diario" data-vista-diario-pac="diario">
+                    🍽️ Apenas Diário Alimentar
+                  </button>
+                  <button type="button" class="btn-nutri-vista-diario" data-vista-diario-pac="orcamento">
+                    📅 Apenas Orçamento Semanal
+                  </button>
+                </div>
+
+                <button type="button" id="btn-nutri-ir-para-pdf" class="btn-nutri-primario">
+                  📄 Avançar para Prescrição &amp; PDF →
+                </button>
+              </div>
+
+              <!-- HOSPEDEIRO DO DIÁRIO E ORÇAMENTO DO PACIENTE -->
+              <div id="nutri-hospedeiro-diario-paciente"></div>
+            </div>
+
+            <!-- ABA 4 DO PACIENTE: PRESCRIÇÃO, SUBSTITUIÇÕES & PDF -->
+            <div id="pac-step-prescricao-pdf" class="nutri-pac-step-pane hidden">
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>📄 Prescrição Alimentar Dietética do Paciente</h3>
+                    <p>Espelhada automaticamente a partir das refeições e do orçamento semanal montados para este paciente.</p>
+                  </div>
+                  <div class="nutri-pacientes-topo-acoes">
+                    <button type="button" class="btn-nutri-ghost" data-ir-pac-step="pac-step-diario-orcamento">
+                      ← Editar Refeições no Diário
+                    </button>
+                    <button type="button" id="btn-presc-imprimir-pdf" class="btn-nutri-primario btn-nutri-cta-grande">
+                      🖨️ Gerar Prescrição em PDF / Imprimir
+                    </button>
+                  </div>
+                </div>
+
+                <div id="nutri-previa-refeicoes-pdf" class="presc-refeicoes-stack"></div>
+              </div>
+
+              <!-- LISTA DE SUBSTITUIÇÃO AUTOMÁTICA -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>🔄 Lista de Substituição Alimentar Equivalente</h3>
+                    <p>Calculada automaticamente com base nas gramaturas e nos alimentos que você colocou no Diário Alimentar do paciente.</p>
+                  </div>
+                  <label class="presc-switch-label">
+                    <input type="checkbox" id="chk-incluir-substituicoes-pdf" checked>
+                    <span>Incluir Lista de Substituição no PDF</span>
+                  </label>
+                </div>
+                <div id="presc-lista-substituicoes-grid" class="presc-substituicoes-grid"></div>
+              </div>
+
+              <!-- ORIENTAÇÕES CLÍNICAS DO PDF -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>📝 Recomendações Gerais &amp; Conduta Clínica</h3>
+                    <p>Observações personalizadas que constarão no documento entregue ao paciente.</p>
+                  </div>
+                  <label class="presc-switch-label">
+                    <input type="checkbox" id="chk-incluir-orcamento-pdf" checked>
+                    <span>Incluir tabela de Orçamento Semanal no PDF (se houver reajuste)</span>
+                  </label>
+                </div>
+                <textarea id="presc-orientacoes-texto" class="presc-textarea-orientacoes" rows="4" placeholder="• Seguir as quantidades pesadas conforme o modo de preparo indicado.&#10;• Manter a meta diária de hidratação e suplementação prescrita.&#10;• Em caso de dúvida nas trocas, consultar a Lista de Substituições Equivalentes."></textarea>
+              </div>
+            </div>
+
+            <!-- ABA 5 DO PACIENTE: PRÓXIMAS CONSULTAS (RETORNO) -->
+            <div id="pac-step-proximas-consultas" class="nutri-pac-step-pane hidden">
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>🔄 Calculadora de Próximas Dietas (Ajuste por Resultado de Avaliação)</h3>
+                    <p>Analisa a resposta real do paciente entre as duas últimas avaliações físicas e recalcula as calorias para atingir o objetivo.</p>
+                  </div>
+                  <button type="button" id="btn-nutri-aplicar-ajuste-retorno" class="btn-nutri-primario">
+                    ⚡ Utilizar Nova Meta Calórica no Diário do Paciente →
+                  </button>
+                </div>
+
+                <div id="nutri-retorno-diagnostico-box" class="nutri-retorno-grid"></div>
+
+                <div class="nutri-sintese-grid" style="margin-top: 14px;">
+                  <div class="nutri-field">
+                    <label for="retorno-kcal-anterior">Dieta Anterior (kcal)</label>
+                    <input type="number" id="retorno-kcal-anterior" step="10" value="2300">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="retorno-ajuste-sugerido">Reajuste Calórico (kcal)</label>
+                    <input type="number" id="retorno-ajuste-sugerido" step="25" value="-200">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="retorno-nova-meta-kcal">Nova Meta Calórica (kcal)</label>
+                    <input type="number" id="retorno-nova-meta-kcal" step="10" value="2100">
+                  </div>
+                  <div class="nutri-resumo-final-pill">
+                    <span>Novos Macros Sugeridos</span>
+                    <strong id="retorno-novos-macros-resumo" style="font-size:0.95rem;">P: 170g | G: 60g | C: 220g</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- AGENDAMENTO E PLANEJAMENTO DA PRÓXIMA CONSULTA -->
+              <div class="painel-card nutri-card-bloco">
+                <div class="nutri-bloco-topo">
+                  <div>
+                    <h3>📅 Agendamento &amp; Metas para a Próxima Consulta</h3>
+                    <p>Defina a data do próximo retorno e as metas de curto prazo acordadas com o paciente.</p>
+                  </div>
+                  <button type="button" id="btn-nutri-salvar-retorno" class="btn-nutri-secundario">
+                    💾 Salvar Agendamento
+                  </button>
+                </div>
+
+                <div class="nutri-form-grid-4">
+                  <div class="nutri-field">
+                    <label for="retorno-proxima-data">Data da Próxima Consulta</label>
+                    <input type="date" id="retorno-proxima-data">
+                  </div>
+                  <div class="nutri-field">
+                    <label for="retorno-peso-meta">Meta de Peso para o Retorno (kg)</label>
+                    <input type="number" id="retorno-peso-meta" step="0.1" placeholder="Ex: 80.5">
+                  </div>
+                  <div class="nutri-field nutri-span-2">
+                    <label for="retorno-foco-conduta">Foco Clínico / Combinados para o Próximo Retorno</label>
+                    <input type="text" id="retorno-foco-conduta" placeholder="Ex: Avaliar resposta ao novo déficit de -250 kcal e manter 100% de adesão à creatina.">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.conteudo-principal -->
+  </div><!-- /.app-layout -->
+
+  <!-- ========================================================= -->
+  <!-- ÁREA LIMPA PARA IMPRESSÃO / EXPORTAÇÃO PDF (NA RAIZ BODY) -->
+  <!-- ========================================================= -->
+  <div id="nutri-area-impressao-pdf" aria-hidden="true"></div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: REGISTAR NOVA AVALIAÇÃO FÍSICA                   -->
+  <!-- ========================================================= -->
+  <div id="modal-avaliacao" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button type="button" id="btn-fechar-modal-aval" class="modal-close">&times;</button>
+      <h3>Registar Avaliação Física</h3>
+      <p class="txt-suave">Insira os dados da sua medição atual para atualizar os gráficos e métricas.</p>
+
+      <form id="form-avaliacao" class="form-vertical" style="max-width: 100%;">
+        <div class="campo-grupo">
+          <label for="aval-data">Data da Medição</label>
+          <input type="date" id="aval-data" required>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="aval-peso">Peso Corporal (kg)</label>
+          <input type="number" id="aval-peso" step="0.1" placeholder="Ex: 75.5" required>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="aval-bf">Percentual de Gordura - BF (%)</label>
+          <input type="number" id="aval-bf" step="0.1" placeholder="Ex: 14.5" required>
+        </div>
+
+        <button type="submit" class="btn-acao primario larg-total" style="margin-top: 14px;">
+          Guardar Medição
+        </button>
+      </form>
+    </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 2: DETALHES NUTRICIONAIS DO ALIMENTO                -->
+  <!-- ========================================================= -->
+  <div id="modal-alimento-nutricao" class="modal-alimento-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-alim-titulo">
+    <div class="modal-alimento-card">
+      <div class="modal-alim-topo">
+        <div class="modal-alim-header-main">
+          <div class="modal-alim-badges-row">
+            <span id="modal-alim-refeicao-badge" class="modal-alim-badge">Refeição 1</span>
+            <span id="modal-alim-feedback-inst" class="modal-alim-feedback-pill hidden">&#10003; Adicionado à refeição!</span>
+          </div>
+
+          <div class="modal-alim-busca-box">
+            <span class="modal-alim-busca-icon">&#128269;</span>
+            <input type="text" id="modal-alim-busca-inline" class="modal-alim-busca-input" placeholder="Buscar outro alimento..." autocomplete="off">
+            <button type="button" id="btn-limpar-busca-modal" class="btn-limpar-busca-modal" title="Limpar e buscar outro alimento" aria-label="Limpar busca">&#10005;</button>
+            <div id="dropdown-modal-busca-inline" class="dropdown-modal-inline hidden"></div>
+          </div>
+
+          <h3 id="modal-alim-titulo" class="hidden">Nome do Alimento</h3>
+          <span id="modal-alim-base-info" class="modal-alim-sub">Tabela TACO • Valores base por 100g</span>
+        </div>
+        <button type="button" id="btn-fechar-modal-alimento" class="btn-fechar-modal-alim" title="Fechar" aria-label="Fechar">&#10005;</button>
+      </div>
+
+      <!-- CONTROLE DE QUANTIDADE / PORÇÃO -->
+      <div class="modal-alim-porcao-box">
+        <div class="porcao-modo-tabs" role="tablist">
+          <button type="button" class="porcao-modo-btn ativo" data-porcao-modo="gramas">Gramas (g)</button>
+          <button type="button" class="porcao-modo-btn" data-porcao-modo="medida">Medida Caseira</button>
+        </div>
+
+        <!-- MODO 1: GRAMAS -->
+        <div id="painel-porcao-gramas" class="modal-alim-stepper">
+          <div class="modal-alim-input-wrap">
+            <input type="number" id="modal-alim-gramas" min="1" max="5000" step="1" value="100">
+            <span>g</span>
+          </div>
+        </div>
+
+        <!-- MODO 2: MEDIDA CASEIRA -->
+        <div id="painel-porcao-medida" class="modal-medida-caseira-wrap hidden">
+          <div class="modal-medida-caseira-row">
+            <div class="modal-medida-qtd-box">
+              <input type="number" id="modal-alim-qtd-medida" min="0.25" max="100" step="0.5" value="1">
+              <span>×</span>
+            </div>
+            <select id="modal-alim-unidade-medida" class="modal-medida-select">
+              <option value="ml" data-gramas="1">Mililitros (ml)</option>
+              <option value="colher_sopa_rasa" data-gramas="10">Colher de Sopa Rasa (10g)</option>
+              <option value="colher_sopa_cheia" data-gramas="20" selected>Colher de Sopa Cheia (20g)</option>
+              <option value="colher_sobremesa" data-gramas="10">Colher de Sobremesa (10g)</option>
+              <option value="colher_cha" data-gramas="5">Colher de Chá (5g)</option>
+              <option value="xicara" data-gramas="160">Xícara de Chá (160g)</option>
+              <option value="copo" data-gramas="200">Copo Americano (200g)</option>
+              <option value="concha" data-gramas="80">Concha Média (80g)</option>
+              <option value="escumadeira" data-gramas="60">Escumadeira (60g)</option>
+              <option value="fatia" data-gramas="30">Fatia Média (30g)</option>
+              <option value="unidade" data-gramas="50">Unidade Média (50g)</option>
+              <option value="scoop" data-gramas="30">Scoop / Medidor (30g)</option>
+            </select>
+          </div>
+          <div id="modal-alim-equiv-texto" class="modal-alim-equiv-pill">Equivale a <strong>20 g</strong></div>
+        </div>
+      </div>
+
+      <!-- GRADE DE MACROS E ENERGIA EM TEMPO REAL -->
+      <div class="modal-alim-macros-grid">
+        <div class="modal-macro-card kcal">
+          <span>Energia</span>
+          <strong id="modal-alim-kcal">0 kcal</strong>
+          <small id="modal-alim-densidade">0.0 kcal/g</small>
+        </div>
+        <div class="modal-macro-card prot">
+          <span>Proteínas</span>
+          <strong id="modal-alim-prot">0.0 g</strong>
+          <small id="modal-alim-prot-kcal">0 kcal</small>
+        </div>
+        <div class="modal-macro-card gord">
+          <span>Gorduras</span>
+          <strong id="modal-alim-gord">0.0 g</strong>
+          <small id="modal-alim-gord-kcal">0 kcal</small>
+        </div>
+        <div class="modal-macro-card carb">
+          <span>Carboidratos</span>
+          <strong id="modal-alim-carb">0.0 g</strong>
+          <small id="modal-alim-carb-kcal">0 kcal</small>
+        </div>
+      </div>
+
+      <!-- IMPACTO NOS MACROS DA REFEIÇÃO (3 QUADROS) -->
+      <div class="modal-ref-impacto-wrap">
+        <span class="modal-ref-impacto-titulo" id="modal-ref-impacto-titulo">Ocupação na Meta da Refeição</span>
+        <div class="modal-ref-progresso-grid">
+          <div class="modal-ref-card prot" id="modal-ref-card-prot">
+            <div class="modal-ref-card-topo">
+              <span>Proteínas</span>
+              <span id="modal-ref-prot-pct" class="modal-ref-pct">+0%</span>
+            </div>
+            <strong id="modal-ref-prot-valor">0 / 0g</strong>
+            <div class="modal-ref-barra">
+              <div id="modal-ref-prot-fill-atual" class="modal-ref-fill-atual"></div>
+              <div id="modal-ref-prot-fill-novo" class="modal-ref-fill-novo"></div>
+            </div>
+            <small id="modal-ref-prot-delta">Alimento: +0.0g</small>
+          </div>
+
+          <div class="modal-ref-card gord" id="modal-ref-card-gord">
+            <div class="modal-ref-card-topo">
+              <span>Gorduras</span>
+              <span id="modal-ref-gord-pct" class="modal-ref-pct">+0%</span>
+            </div>
+            <strong id="modal-ref-gord-valor">0 / 0g</strong>
+            <div class="modal-ref-barra">
+              <div id="modal-ref-gord-fill-atual" class="modal-ref-fill-atual"></div>
+              <div id="modal-ref-gord-fill-novo" class="modal-ref-fill-novo"></div>
+            </div>
+            <small id="modal-ref-gord-delta">Alimento: +0.0g</small>
+          </div>
+
+          <div class="modal-ref-card carb" id="modal-ref-card-carb">
+            <div class="modal-ref-card-topo">
+              <span>Carboidratos</span>
+              <span id="modal-ref-carb-pct" class="modal-ref-pct">+0%</span>
+            </div>
+            <strong id="modal-ref-carb-valor">0 / 0g</strong>
+            <div class="modal-ref-barra">
+              <div id="modal-ref-carb-fill-atual" class="modal-ref-fill-atual"></div>
+              <div id="modal-ref-carb-fill-novo" class="modal-ref-fill-novo"></div>
+            </div>
+            <small id="modal-ref-carb-delta">Alimento: +0.0g</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- AÇÕES DE CONFIRMAÇÃO -->
+      <div class="modal-alim-acoes">
+        <button type="button" id="btn-cancelar-modal-alimento" class="btn-acao secundario">Cancelar</button>
+        <button type="button" id="btn-adicionar-instantaneo-modal" class="btn-acao instantaneo" title="Adiciona à refeição e mantém esta janela aberta">+ Adição Rápida</button>
+        <button type="button" id="btn-confirmar-modal-alimento" class="btn-acao primario">&#10003; Adicionar ao Diário</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: ADICIONAR ALIMENTO OU RECEITA                    -->
+  <!-- ========================================================= -->
+  <div id="modal-criar-alimento-receita" class="modal-alimento-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-criar-titulo">
+    <div class="modal-alimento-card modal-criar-card">
+      <div class="modal-alim-topo">
+        <h3 id="modal-criar-titulo" class="modal-alim-nome">Adicionar Alimento</h3>
+        <button type="button" id="btn-fechar-modal-criar" class="btn-fechar-modal-alim" title="Fechar" aria-label="Fechar">&#10005;</button>
+      </div>
+
+      <!-- SELETOR SEGMENTADO -->
+      <div class="criar-modo-tabs">
+        <button type="button" class="criar-modo-btn ativo" data-modo="alimento">Alimento</button>
+        <button type="button" class="criar-modo-btn" data-modo="receita">Receita</button>
+      </div>
+
+      <!-- MODO 1: ALIMENTO -->
+      <div id="painel-criar-alimento" class="criar-painel-conteudo">
+        <div class="criar-campo-grupo">
+          <input type="text" id="criar-alim-nome" class="criar-input-texto" placeholder="Nome do alimento (ex: Whey Protein, Pão Caseiro)">
+        </div>
+
+        <div class="criar-linha-dupla">
+          <div class="criar-porcao-inline">
+            <span>Porção</span>
+            <div class="criar-gramas-box">
+              <input type="number" id="criar-alim-porcao" min="1" max="5000" value="100">
+              <small>g</small>
+            </div>
+          </div>
+          <div class="criar-kcal-card">
+            <span>Energia</span>
+            <strong id="criar-alim-kcal-preview">0 kcal</strong>
+          </div>
+        </div>
+
+        <div class="criar-macros-inputs-grid">
+          <div class="criar-macro-box prot">
+            <label for="criar-alim-prot">Proteínas</label>
+            <div class="criar-macro-val-wrap">
+              <input type="number" id="criar-alim-prot" min="0" step="0.1" value="0">
+              <span>g</span>
+            </div>
+          </div>
+          <div class="criar-macro-box gord">
+            <label for="criar-alim-gord">Gorduras</label>
+            <div class="criar-macro-val-wrap">
+              <input type="number" id="criar-alim-gord" min="0" step="0.1" value="0">
+              <span>g</span>
+            </div>
+          </div>
+          <div class="criar-macro-box carb">
+            <label for="criar-alim-carb">Carboidratos</label>
+            <div class="criar-macro-val-wrap">
+              <input type="number" id="criar-alim-carb" min="0" step="0.1" value="0">
+              <span>g</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODO 2: RECEITA -->
+      <div id="painel-criar-receita" class="criar-painel-conteudo hidden">
+        <div class="criar-campo-grupo">
+          <input type="text" id="criar-rec-nome" class="criar-input-texto" placeholder="Nome da receita (ex: Crepioca de Frango)">
+        </div>
+
+        <div class="criar-rec-add-row">
+          <select id="criar-rec-select-ingrediente" class="criar-select-ingrediente"></select>
+          <div class="criar-rec-gramas-wrap">
+            <input type="number" id="criar-rec-gramas-ingrediente" min="1" max="5000" value="100">
+            <span>g</span>
+          </div>
+          <button type="button" id="btn-incluir-ingrediente-receita" class="btn-incluir-ing-clean" title="Incluir ingrediente">+</button>
+        </div>
+
+        <div id="criar-rec-lista-ingredientes" class="criar-rec-lista">
+          <div class="criar-rec-vazio">Adicione os ingredientes acima</div>
+        </div>
+
+        <!-- PESO PRONTO APÓS PREPARO -->
+        <div class="criar-rec-peso-pronto-box">
+          <div class="criar-rec-peso-pronto-info">
+            <label for="criar-rec-peso-pronto">Peso Pronto (após preparo)</label>
+            <small id="criar-rec-variacao-peso">Opcional • recalcula os macros por 100g</small>
+          </div>
+          <div class="criar-gramas-box">
+            <input type="number" id="criar-rec-peso-pronto" min="1" max="20000" step="1" placeholder="Auto">
+            <small>g</small>
+          </div>
+        </div>
+
+        <div class="criar-rec-resumo-box">
+          <div class="criar-rec-resumo-esq">
+            <div class="criar-rec-metrica-esq">
+              <span>Peso Cru</span>
+              <strong id="criar-rec-peso-total">0 g</strong>
+            </div>
+            <div class="criar-rec-metrica-esq kcal">
+              <span>Total</span>
+              <strong id="criar-rec-kcal-total">0 kcal</strong>
+            </div>
+          </div>
+
+          <div class="criar-rec-resumo-dir">
+            <span class="criar-rec-macros-titulo">Macronutrientes (por 100g)</span>
+            <div class="criar-rec-macros-molduras">
+              <div class="criar-rec-macro-pill prot">
+                <span>Proteínas</span>
+                <strong id="criar-rec-prot-100g">0.0 g</strong>
+              </div>
+              <div class="criar-rec-macro-pill gord">
+                <span>Gorduras</span>
+                <strong id="criar-rec-gord-100g">0.0 g</strong>
+              </div>
+              <div class="criar-rec-macro-pill carb">
+                <span>Carboidratos</span>
+                <strong id="criar-rec-carb-100g">0.0 g</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-ABA RETRÁTIL: SALVOS POR VOCÊ -->
+      <div id="criar-lista-salvos-wrap" class="criar-salvos-wrap hidden">
+        <button type="button" id="btn-toggle-salvos-catalogo" class="btn-toggle-salvos-header" aria-expanded="false">
+          <span>Salvos por você <small id="criar-salvos-contador" class="criar-salvos-badge">0</small></span>
+          <span class="criar-salvos-seta">&#9662;</span>
+        </button>
+        <div id="subaba-salvos-conteudo" class="subaba-salvos-painel hidden">
+          <div id="criar-lista-salvos" class="criar-salvos-lista-expandida"></div>
+        </div>
+      </div>
+
+      <!-- AÇÕES -->
+      <div class="modal-alim-acoes">
+        <button type="button" id="btn-cancelar-modal-criar" class="btn-acao secundario">Cancelar</button>
+        <button type="button" id="btn-salvar-alimento-receita" class="btn-acao primario">&#10003; Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS PRINCIPAIS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script type="module" src="js/app.js"></script>
+  <!-- ========================================== -->
+  <!-- MODAL DE AUTENTICAÇÃO (LOGIN / CADASTRO)   -->
+  <!-- ========================================== -->
+  <div id="modal-auth" class="hidden" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px; z-index:99999;">
+    <div style="background:#161b18; border:1px solid #26302a; border-radius:16px; width:100%; max-width:420px; padding:24px; position:relative; box-shadow:0 20px 45px rgba(0,0,0,0.55); color:#f3f4f6;">
+      <button type="button" id="btn-fechar-modal" title="Fechar" style="position:absolute; top:14px; right:14px; background:#1f2722; border:1px solid #2f3b34; color:#9ca3af; width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:1rem;">✕</button>
+
+      <div style="text-align:center; margin-bottom:18px;">
+        <img src="seu-juca.jfif" alt="Nutrição Livre" style="width:62px; height:62px; border-radius:50%; object-fit:cover; border:2px solid #10b981; margin:0 auto 10px; display:block;" />
+        <h3 style="margin:0; font-size:1.25rem; color:#f3f4f6;">Nutrição Livre</h3>
+        <p style="margin:4px 0 0; font-size:0.85rem; color:#9ca3af;">Sincronize sua dieta entre computador e celular</p>
+      </div>
+
+      <style>
+        #modal-auth .nl-auth-tab-btn {
+          padding: 8px;
+          border: none;
+          border-radius: 8px;
+          font-weight: 600;
+          cursor: pointer;
+          background: transparent;
+          color: #9ca3af;
+          transition: background 0.2s ease, color 0.2s ease;
+        }
+        #modal-auth .nl-auth-tab-btn.active,
+        #modal-auth .nl-auth-tab-btn.ativo {
+          background: #10b981;
+          color: #062117;
+        }
+      </style>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#0f1311; padding:4px; border-radius:10px; margin-bottom:16px;">
+        <button type="button" id="tab-btn-login" class="nl-auth-tab-btn active">Entrar</button>
+        <button type="button" id="tab-btn-cadastro" class="nl-auth-tab-btn">Criar Conta</button>
+      </div>
+
+      <div id="auth-mensagem" class="auth-alerta hidden" style="margin-bottom:12px; padding:10px 12px; border-radius:8px; font-size:0.85rem;"></div>
+
+      <!-- Formulário de Login -->
+      <form id="form-login" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label for="login-email" style="display:block; font-size:0.82rem; color:#9ca3af; margin-bottom:4px;">E-mail</label>
+          <input type="email" id="login-email" required placeholder="seu@email.com" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2b3830; background:#0f1311; color:#f3f4f6;" />
+        </div>
+        <div>
+          <label for="login-senha" style="display:block; font-size:0.82rem; color:#9ca3af; margin-bottom:4px;">Senha</label>
+          <input type="password" id="login-senha" required placeholder="••••••••" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2b3830; background:#0f1311; color:#f3f4f6;" />
+        </div>
+        <button type="submit" class="btn-acao primario" style="margin-top:4px; width:100%; justify-content:center;">Entrar na Conta</button>
+      </form>
+
+      <!-- Formulário de Cadastro -->
+      <form id="form-cadastro" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label for="cadastro-nome" style="display:block; font-size:0.82rem; color:#9ca3af; margin-bottom:4px;">Nome</label>
+          <input type="text" id="cadastro-nome" placeholder="Como quer ser chamado" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2b3830; background:#0f1311; color:#f3f4f6;" />
+        </div>
+        <div>
+          <label for="cadastro-email" style="display:block; font-size:0.82rem; color:#9ca3af; margin-bottom:4px;">E-mail</label>
+          <input type="email" id="cadastro-email" required placeholder="seu@email.com" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2b3830; background:#0f1311; color:#f3f4f6;" />
+        </div>
+        <div>
+          <label for="cadastro-senha" style="display:block; font-size:0.82rem; color:#9ca3af; margin-bottom:4px;">Senha (mín. 6 caracteres)</label>
+          <input type="password" id="cadastro-senha" required minlength="6" placeholder="Crie uma senha" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2b3830; background:#0f1311; color:#f3f4f6;" />
+        </div>
+        <button type="submit" class="btn-acao primario" style="margin-top:4px; width:100%; justify-content:center;">Criar Minha Conta</button>
+      </form>
+    </div>
+  </div>
 </body>
 </html>
