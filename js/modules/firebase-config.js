@@ -1,18 +1,19 @@
 // js/modules/firebase-config.js
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { 
-  getAuth, 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword, 
-  signOut, 
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
   onAuthStateChanged,
-  sendEmailVerification,
   updateProfile,
   updatePassword,
   deleteUser,
   EmailAuthProvider,
-  reauthenticateWithCredential
-} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  reauthenticateWithCredential,
+  sendEmailVerification,
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { 
   getFirestore, 
   collection, 
@@ -62,5 +63,6 @@ export {
   query,
   where,
   orderBy,
-  sendEmailVerification
+  sendEmailVerification,
+  sendPasswordResetEmail
 };

@@ -1232,3 +1232,229 @@ document.addEventListener(
   setTimeout(() => sincronizarComunidade(false), 600);
   window.addEventListener("usuarioMudou", () => sincronizarComunidade(false));
 })();
+// =========================================================
+// PONTE DE AUTENTICAÇÃO E VERIFICAÇÃO PARA INICIAR CONSULTA
+// =========================================================
+(function iniciarPonteAuthConsulta() {
+  window.__nlAuthConsulta = {
+    obterUsuario() {
+      return auth.currentUser || null;
+    },
+    async recarregarEVerificar() {
+      const user = auth.currentUser;
+      if (!user) return { logado: false, verificado: false, email: "" };
+      await user.reload();
+      const atualizado = auth.currentUser;
+      return {
+        logado: true,
+        verificado: Boolean(atualizado && atualizado.emailVerified),
+        email: (atualizado && atualizado.email) || ""
+      };
+    },
+    async reenviarEmail() {
+      const user = auth.currentUser;
+      if (!user) throw new Error("Usuário não autenticado.");
+      await sendEmailVerification(user);
+      return true;
+    },
+    abrirModalAuth() {
+      const btnAbrir = document.getElementById("btn-abrir-auth");
+      if (btnAbrir) {
+        btnAbrir.click();
+        return;
+      }
+      const modal = document.getElementById("modal-auth");
+      if (modal) modal.classList.remove("hidden");
+    }
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    window.dispatchEvent(
+      new CustomEvent("nlAuthConsultaMudou", {
+        detail: {
+          logado: Boolean(user),
+          verificado: Boolean(user && user.emailVerified),
+          email: (user && user.email) || ""
+        }
+      })
+    );
+  });
+})();
+// =========================================================
+// OLHO DE VISIBILIDADE DE SENHA E RECUPERAÇÃO DE SENHA
+// =========================================================
+(function iniciarRecursosLoginSenha() {
+  const SVG_OLHO_ABERTO = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>`;
+
+  const SVG_OLHO_FECHADO = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    </svg>`;
+
+  function injetarOlhoNoInputSenha(inputSenha) {
+    if (!inputSenha || inputSenha.dataset.olhoInjetado === "true") return;
+    inputSenha.dataset.olhoInjetado = "true";
+
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "position:relative; display:flex; align-items:center; width:100%;";
+
+    inputSenha.parentNode.insertBefore(wrapper, inputSenha);
+    wrapper.appendChild(inputSenha);
+
+    inputSenha.style.paddingRight = "40px";
+    inputSenha.style.width = "100%";
+    inputSenha.style.boxSizing = "border-box";
+
+    const btnOlho = document.createElement("button");
+    btnOlho.type = "button";
+    btnOlho.title = "Mostrar ou ocultar senha";
+    btnOlho.setAttribute("aria-label", "Mostrar ou ocultar senha");
+    btnOlho.innerHTML = SVG_OLHO_ABERTO;
+    btnOlho.style.cssText = [
+      "position:absolute",
+      "right:10px",
+      "top:50%",
+      "transform:translateY(-50%)",
+      "background:transparent",
+      "border:none",
+      "color:#9ca3af",
+      "cursor:pointer",
+      "padding:4px",
+      "display:inline-flex",
+      "align-items:center",
+      "justify-content:center",
+      "line-height:1",
+      "transition:color 0.15s ease"
+    ].join(";");
+
+    btnOlho.addEventListener("mouseenter", () => {
+      btnOlho.style.color = "#34d399";
+    });
+    btnOlho.addEventListener("mouseleave", () => {
+      btnOlho.style.color = inputSenha.type === "text" ? "#34d399" : "#9ca3af";
+    });
+
+    btnOlho.addEventListener("click", (e) => {
+      e.preventDefault();
+      const visivel = inputSenha.type === "text";
+      inputSenha.type = visivel ? "password" : "text";
+      btnOlho.innerHTML = visivel ? SVG_OLHO_ABERTO : SVG_OLHO_FECHADO;
+      btnOlho.style.color = visivel ? "#9ca3af" : "#34d399";
+      inputSenha.focus();
+    });
+
+    wrapper.appendChild(btnOlho);
+  }
+
+  function exibirAvisoModalAuth(texto, tipo) {
+    const box = document.getElementById("auth-mensagem");
+    if (!box) {
+      alert(texto);
+      return;
+    }
+    box.classList.remove("hidden");
+    box.style.display = "block";
+    box.textContent = texto;
+
+    if (tipo === "sucesso") {
+      box.style.background = "rgba(16, 185, 129, 0.15)";
+      box.style.border = "1px solid rgba(16, 185, 129, 0.45)";
+      box.style.color = "#6ee7b7";
+    } else if (tipo === "aviso") {
+      box.style.background = "rgba(245, 158, 11, 0.15)";
+      box.style.border = "1px solid rgba(245, 158, 11, 0.45)";
+      box.style.color = "#fde68a";
+    } else {
+      box.style.background = "rgba(239, 68, 68, 0.16)";
+      box.style.border = "1px solid rgba(239, 68, 68, 0.45)";
+      box.style.color = "#fca5a5";
+    }
+  }
+
+  function configurarModalLogin() {
+    const fLogin = document.getElementById("form-login");
+    const fCadastro = document.getElementById("form-cadastro");
+
+    if (fLogin) {
+      fLogin.querySelectorAll('input[type="password"]').forEach(injetarOlhoNoInputSenha);
+    }
+    if (fCadastro) {
+      fCadastro.querySelectorAll('input[type="password"]').forEach(injetarOlhoNoInputSenha);
+    }
+
+    if (fLogin && !document.getElementById("btn-nl-recuperar-senha")) {
+      const btnSubmit = fLogin.querySelector('button[type="submit"]');
+      if (!btnSubmit) return;
+
+      const linhaRecuperar = document.createElement("div");
+      linhaRecuperar.style.cssText = "display:flex; justify-content:flex-end; margin:-2px 0 10px 0;";
+
+      const btnRecuperar = document.createElement("button");
+      btnRecuperar.type = "button";
+      btnRecuperar.id = "btn-nl-recuperar-senha";
+      btnRecuperar.textContent = "🔑 Recuperar senha";
+      btnRecuperar.style.cssText = [
+        "background:transparent",
+        "border:none",
+        "color:#34d399",
+        "font-size:0.78rem",
+        "font-weight:700",
+        "cursor:pointer",
+        "padding:2px 4px",
+        "text-decoration:underline",
+        "text-underline-offset:3px"
+      ].join(";");
+
+      btnRecuperar.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const inputEmail = fLogin.querySelector('input[type="email"]');
+        const email = (inputEmail ? inputEmail.value : "").trim();
+
+        if (!email || !email.includes("@")) {
+          exibirAvisoModalAuth("⚠️ Digite seu e-mail no campo acima e clique novamente em Recuperar senha.", "aviso");
+          if (inputEmail) inputEmail.focus();
+          return;
+        }
+
+        btnRecuperar.disabled = true;
+        const textoOriginal = btnRecuperar.textContent;
+        btnRecuperar.textContent = "Enviando link...";
+
+        try {
+          await sendPasswordResetEmail(auth, email);
+          exibirAvisoModalAuth(
+            "✅ Link de redefinição enviado para " + email + "! Verifique sua caixa de entrada e a pasta de spam.",
+            "sucesso"
+          );
+        } catch (err) {
+          const code = err && err.code ? err.code : "";
+          if (code === "auth/invalid-email") {
+            exibirAvisoModalAuth("⚠️ O endereço de e-mail informado é inválido.", "erro");
+          } else if (code === "auth/too-many-requests") {
+            exibirAvisoModalAuth("⚠️ Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.", "erro");
+          } else {
+            exibirAvisoModalAuth("⚠️ Não foi possível enviar o link agora. Confira o e-mail e tente novamente.", "erro");
+          }
+        } finally {
+          btnRecuperar.disabled = false;
+          btnRecuperar.textContent = textoOriginal;
+        }
+      });
+
+      linhaRecuperar.appendChild(btnRecuperar);
+      btnSubmit.parentNode.insertBefore(linhaRecuperar, btnSubmit);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", configurarModalLogin);
+  } else {
+    configurarModalLogin();
+  }
+})();

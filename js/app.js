@@ -13863,14 +13863,181 @@ if (btnSalvarDieta) {
         }
       }
     });
+    var aguardandoAuthParaConsulta = false;
+
+  function fecharModalJucaAuthGate() {
+    var el = document.getElementById('nl-juca-auth-gate');
+    if (el) el.remove();
+  }
+
+  function abrirModalJucaAuthGate(estado) {
+    fecharModalJucaAuthGate();
+
+    var overlay = document.createElement('div');
+    overlay.id = 'nl-juca-auth-gate';
+    overlay.style.cssText = [
+      'position:fixed',
+      'inset:0',
+      'background:rgba(7,10,15,0.82)',
+      'backdrop-filter:blur(5px)',
+      'z-index:10060',
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'padding:16px'
+    ].join(';');
+
+    var ehVerificacaoEmail = estado && estado.logado && !estado.verificado;
+    var titulo = ehVerificacaoEmail
+      ? 'Confirme seu e-mail para continuar'
+      : 'Entre na sua conta para iniciar a consulta';
+
+    var mensagem = ehVerificacaoEmail
+      ? 'Olá! Eu sou o <strong>Seu Juca</strong>. Enviamos um link de confirmação para <strong>' + (estado.email || 'seu e-mail') + '</strong>. Confirme seu cadastro na caixa de entrada (ou spam) para liberarmos sua <strong>Triagem, Avaliação Física, Cálculo da TMB, Diário Alimentar e Orçamento Calórico</strong>.'
+      : 'Olá! Eu sou o <strong>Seu Juca</strong>. Antes de começarmos sua <strong>Triagem → Avaliação Física → Cálculo da TMB → Diário Alimentar → Orçamento Calórico</strong>, faça login ou crie sua conta e confirme seu e-mail para que todo o seu progresso fique salvo.';
+
+    var botoesHtml = ehVerificacaoEmail
+      ? '<button type="button" id="btn-juca-ja-confirmei" style="width:100%; padding:11px 16px; border-radius:10px; border:none; background:linear-gradient(135deg,#00c462,#059669); color:#04130b; font-weight:800; font-size:0.9rem; cursor:pointer;">✅ Já confirmei meu e-mail, continuar</button>' +
+        '<button type="button" id="btn-juca-reenviar-email" style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,122,26,0.45); background:rgba(255,122,26,0.12); color:#fdba74; font-weight:700; font-size:0.84rem; cursor:pointer;">📩 Reenviar link de confirmação</button>'
+      : '<button type="button" id="btn-juca-abrir-login" style="width:100%; padding:12px 16px; border-radius:10px; border:none; background:linear-gradient(135deg,#ff7a1a,#ea580c); color:#fff; font-weight:800; font-size:0.92rem; cursor:pointer;">🔐 Fazer Login ou Criar Conta</button>';
+
+    overlay.innerHTML =
+      '<div style="width:100%; max-width:460px; background:#131720; border:1px solid rgba(255,122,26,0.42); border-radius:16px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,0.75); color:#f3f4f6; position:relative;">' +
+        '<button type="button" id="btn-juca-gate-fechar" title="Fechar" style="position:absolute; top:12px; right:12px; width:30px; height:30px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.05); color:#9ca3af; font-size:1rem; cursor:pointer;">✕</button>' +
+        '<div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">' +
+          '<img src="seu-juca-corpo.png" alt="Seu Juca" style="width:58px; height:58px; object-fit:contain; border-radius:12px; background:rgba(255,122,26,0.12); border:1px solid rgba(255,122,26,0.35); padding:4px;">' +
+          '<div>' +
+            '<span style="display:inline-block; font-size:0.68rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; color:#fb923c; background:rgba(255,122,26,0.14); border:1px solid rgba(255,122,26,0.35); padding:2px 8px; border-radius:999px; margin-bottom:4px;">🧡 Seu Juca • Etapa Obrigatória</span>' +
+            '<h3 style="margin:0; font-size:1.08rem; line-height:1.25; color:#fff;">' + titulo + '</h3>' +
+          '</div>' +
+        '</div>' +
+        '<p style="margin:0 0 14px 0; font-size:0.87rem; line-height:1.55; color:#d1d5db;">' + mensagem + '</p>' +
+        '<div id="nl-juca-gate-feedback" style="display:none; margin-bottom:12px; padding:9px 12px; border-radius:9px; font-size:0.8rem; background:rgba(59,130,246,0.14); border:1px solid rgba(59,130,246,0.35); color:#bfdbfe;"></div>' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' + botoesHtml + '</div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener('click', async function (ev) {
+      if (ev.target === overlay || ev.target.closest('#btn-juca-gate-fechar')) {
+        aguardandoAuthParaConsulta = false;
+        fecharModalJucaAuthGate();
+        return;
+      }
+
+      if (ev.target.closest('#btn-juca-abrir-login')) {
+        aguardandoAuthParaConsulta = true;
+        fecharModalJucaAuthGate();
+        if (window.__nlAuthConsulta && typeof window.__nlAuthConsulta.abrirModalAuth === 'function') {
+          window.__nlAuthConsulta.abrirModalAuth();
+        }
+        return;
+      }
+
+      var fb = document.getElementById('nl-juca-gate-feedback');
+
+      if (ev.target.closest('#btn-juca-ja-confirmei')) {
+        var btnConf = ev.target.closest('#btn-juca-ja-confirmei');
+        btnConf.disabled = true;
+        btnConf.textContent = 'Verificando confirmação...';
+        try {
+          var res = await window.__nlAuthConsulta.recarregarEVerificar();
+          if (res.logado && res.verificado) {
+            aguardandoAuthParaConsulta = false;
+            fecharModalJucaAuthGate();
+            iniciarConsultaNaEvolucao();
+            return;
+          }
+          if (fb) {
+            fb.style.display = 'block';
+            fb.style.background = 'rgba(245,158,11,0.15)';
+            fb.style.borderColor = 'rgba(245,158,11,0.4)';
+            fb.style.color = '#fde68a';
+            fb.textContent = 'Ainda não identificamos a confirmação do e-mail. Abra o link enviado para sua caixa de entrada e clique novamente.';
+          }
+        } catch (_) {
+          if (fb) {
+            fb.style.display = 'block';
+            fb.textContent = 'Não foi possível verificar agora. Tente novamente em instantes.';
+          }
+        } finally {
+          btnConf.disabled = false;
+          btnConf.textContent = '✅ Já confirmei meu e-mail, continuar';
+        }
+        return;
+      }
+
+      if (ev.target.closest('#btn-juca-reenviar-email')) {
+        var btnReenv = ev.target.closest('#btn-juca-reenviar-email');
+        btnReenv.disabled = true;
+        try {
+          await window.__nlAuthConsulta.reenviarEmail();
+          if (fb) {
+            fb.style.display = 'block';
+            fb.style.background = 'rgba(16,185,129,0.15)';
+            fb.style.borderColor = 'rgba(16,185,129,0.4)';
+            fb.style.color = '#a7f3d0';
+            fb.textContent = 'Novo e-mail de confirmação enviado! Verifique sua caixa de entrada e spam.';
+          }
+        } catch (err) {
+          if (fb) {
+            fb.style.display = 'block';
+            fb.style.background = 'rgba(239,68,68,0.15)';
+            fb.style.borderColor = 'rgba(239,68,68,0.4)';
+            fb.style.color = '#fecaca';
+            fb.textContent = 'Aguarde alguns segundos antes de solicitar outro envio.';
+          }
+        } finally {
+          setTimeout(function () {
+            if (btnReenv) btnReenv.disabled = false;
+          }, 15000);
+        }
+      }
+    });
+  }
+
+  function verificarAcessoEIniciarConsulta() {
+    var ponte = window.__nlAuthConsulta;
+    var user = ponte && typeof ponte.obterUsuario === 'function' ? ponte.obterUsuario() : null;
+
+    if (!user) {
+      aguardandoAuthParaConsulta = true;
+      abrirModalJucaAuthGate({ logado: false, verificado: false, email: '' });
+      return;
+    }
+
+    if (!user.emailVerified) {
+      aguardandoAuthParaConsulta = true;
+      abrirModalJucaAuthGate({ logado: true, verificado: false, email: user.email || '' });
+      return;
+    }
+
+    aguardandoAuthParaConsulta = false;
+    fecharModalJucaAuthGate();
+    iniciarConsultaNaEvolucao();
+  }
+
+  window.addEventListener('nlAuthConsultaMudou', function (ev) {
+    if (!aguardandoAuthParaConsulta) return;
+    var det = ev.detail || {};
+    if (!det.logado) return;
+
+    if (det.verificado) {
+      aguardandoAuthParaConsulta = false;
+      fecharModalJucaAuthGate();
+      iniciarConsultaNaEvolucao();
+    } else {
+      abrirModalJucaAuthGate(det);
+    }
+  });
 
     // Navegação da aba Início, Sidebar e eventos do fluxo
     document.addEventListener('click', (e) => {
       if (e.target.closest('#sr-maca-widget')) return;
 
-      // Botão "Iniciar Consulta" na aba Início
+      // Botão "Iniciar Consulta" na aba Início (exige login + e-mail confirmado com o Seu Juca)
       if (e.target.closest('#btn-nl-iniciar-consulta')) {
-        iniciarConsultaNaEvolucao();
+        verificarAcessoEIniciarConsulta();
         return;
       }
 
