@@ -13037,31 +13037,79 @@ if (btnSalvarDieta) {
     const etapa = estadoAssistenteRefeicao.etapa;
 
     if (etapa === 'ask-help') {
+      if (!document.getElementById('nl-juca-quadros-style')) {
+        const st = document.createElement('style');
+        st.id = 'nl-juca-quadros-style';
+        st.textContent = `
+          .nl-juca-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0 6px 0;
+          }
+          .nl-juca-box-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+          }
+          .nl-juca-box-btn:hover {
+            transform: translateY(-2px);
+          }
+          .nl-juca-box-azul {
+            background: rgba(59, 130, 246, 0.10);
+            border: 1.5px solid #3b82f6;
+            color: #dbeafe;
+          }
+          .nl-juca-box-azul:hover {
+            background: rgba(59, 130, 246, 0.18);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.22);
+          }
+          .nl-juca-box-laranja {
+            background: rgba(249, 115, 22, 0.10);
+            border: 1.5px solid #f97316;
+            color: #ffedd5;
+          }
+          .nl-juca-box-laranja:hover {
+            background: rgba(249, 115, 22, 0.18);
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.22);
+          }
+          .nl-juca-box-icone {
+            font-size: 1.85rem;
+            line-height: 1;
+          }
+          .nl-juca-box-titulo {
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            color: #ffffff;
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
       balao.innerHTML = `
         <div class="sr-maca-balao-topo">
           <span class="sr-maca-badge-nome">🧡 Seu Juca • Diário Alimentar</span>
           <button type="button" class="sr-maca-btn-min" id="sr-maca-btn-minimizar" title="Minimizar assistente">—</button>
         </div>
-        <h4 class="sr-maca-titulo">Como posso te ajudar hoje? 🍽️</h4>
-        <p class="sr-maca-texto">Escolha uma das opções abaixo para começar no seu <strong>Diário Alimentar</strong>:</p>
+        <h4 class="sr-maca-titulo" style="margin-bottom: 4px;">Como posso te ajudar hoje?</h4>
 
-        <div class="sr-maca-menu-quadros">
-          <button type="button" class="sr-maca-quadro-opcao guia" id="sr-maca-card-como-usar">
-            <div class="sr-maca-quadro-icone">📖</div>
-            <div class="sr-maca-quadro-corpo">
-              <strong>Como usar o Diário</strong>
-              <span>Veja a introdução ao diário e aprenda como regular e redistribuir os macros entre as refeições.</span>
-            </div>
-            <span class="sr-maca-quadro-seta">▸</span>
+        <div class="nl-juca-grid-2">
+          <button type="button" class="nl-juca-box-btn nl-juca-box-azul" id="sr-maca-card-como-usar">
+            <span class="nl-juca-box-icone">📔</span>
+            <span class="nl-juca-box-titulo">Como usar</span>
           </button>
 
-          <button type="button" class="sr-maca-quadro-opcao rapido" id="sr-maca-ref-sim">
-            <div class="sr-maca-quadro-icone">⚡</div>
-            <div class="sr-maca-quadro-corpo">
-              <strong>Montar uma refeição rápida</strong>
-              <span>Acesse direto o assistente de montagem de refeições sem passar pelas explicações iniciais.</span>
-            </div>
-            <span class="sr-maca-quadro-seta">▸</span>
+          <button type="button" class="nl-juca-box-btn nl-juca-box-laranja" id="sr-maca-ref-sim">
+            <span class="nl-juca-box-icone">🍽️</span>
+            <span class="nl-juca-box-titulo">Criar refeição</span>
           </button>
         </div>
 
@@ -13090,14 +13138,14 @@ if (btnSalvarDieta) {
     if (etapa === 'tutorial-diario-1') {
       balao.innerHTML = `
         <div class="sr-maca-balao-topo">
-          <span class="sr-maca-badge-nome">🧡 Seu Juca • Como usar o Diário (1/2)</span>
+          <span class="sr-maca-badge-nome">📔 Como usar o Diário (1/3)</span>
           <button type="button" class="sr-maca-btn-min" id="sr-maca-btn-minimizar" title="Minimizar assistente">—</button>
         </div>
-        <h4 class="sr-maca-titulo">Bem-vindo ao seu Diário Alimentar! 🍽️</h4>
-        <p class="sr-maca-texto">Aqui cada linha representa uma refeição do seu dia, com suas metas de <strong>Proteína, Gordura e Carboidrato</strong> já divididas igualmente.</p>
+        <h4 class="sr-maca-titulo">1. Suas metas divididas por refeição 🎯</h4>
+        <p class="sr-maca-texto">Cada linha da tabela é uma refeição do seu dia. O sistema pega suas metas diárias de <strong>Proteína, Gordura e Carboidrato</strong> e divide tudo automaticamente entre as refeições escolhidas no topo.</p>
         <div class="sr-maca-rodape">
           <button type="button" class="sr-maca-btn" id="sr-maca-tutorial-voltar-menu">◀ Opções</button>
-          <button type="button" class="sr-maca-btn primario" id="sr-maca-tutorial-p2">Próximo ▶</button>
+          <button type="button" class="sr-maca-btn primario" id="sr-maca-tutorial-p2">Próximo (2/3) ▶</button>
         </div>
       `;
       balao.querySelector('#sr-maca-tutorial-voltar-menu')?.addEventListener('click', () => {
@@ -13114,23 +13162,47 @@ if (btnSalvarDieta) {
     if (etapa === 'tutorial-diario-2') {
       balao.innerHTML = `
         <div class="sr-maca-balao-topo">
-          <span class="sr-maca-badge-nome">🧡 Seu Juca • Como usar o Diário (2/2)</span>
+          <span class="sr-maca-badge-nome">📔 Como usar o Diário (2/3)</span>
           <button type="button" class="sr-maca-btn-min" id="sr-maca-btn-minimizar" title="Minimizar assistente">—</button>
         </div>
-        <h4 class="sr-maca-titulo">Ajuste livre entre refeições ⚖️</h4>
-        <p class="sr-maca-texto">Se quiser adaptar uma refeição para alimentos mais ricos em carboidratos ou gorduras, basta ajustar nas <strong>setas ao lado das gramas</strong> — o sistema redistribui a diferença automaticamente entre as outras refeições para manter sua meta diária! Caso queira voltar ao padrão, clique em <strong>"Distribuir Igualmente"</strong>.</p>
+        <h4 class="sr-maca-titulo">2. Ajuste fino entre refeições ⚖️</h4>
+        <p class="sr-maca-texto">Quer comer mais carboidrato no almoço e menos à noite? Use as <strong>setas ao lado das gramas</strong> em qualquer coluna — a diferença é redistribuída sozinha nas outras refeições. Para zerar os ajustes, clique em <strong>"Distribuir Igualmente"</strong>.</p>
         <div class="sr-maca-rodape">
-          <button type="button" class="sr-maca-btn" id="sr-maca-tutorial-voltar-p1">◀ Voltar</button>
-          <button type="button" class="sr-maca-btn primario" id="sr-maca-ref-sim">⚡ Montar refeição</button>
+          <button type="button" class="sr-maca-btn" id="sr-maca-tutorial-voltar-p1">◀ Anterior</button>
+          <button type="button" class="sr-maca-btn primario" id="sr-maca-tutorial-p3">Próximo (3/3) ▶</button>
         </div>
       `;
       balao.querySelector('#sr-maca-tutorial-voltar-p1')?.addEventListener('click', () => {
         estadoAssistenteRefeicao.etapa = 'tutorial-diario-1';
         renderizarSrMaca();
       });
+      balao.querySelector('#sr-maca-tutorial-p3')?.addEventListener('click', () => {
+        estadoAssistenteRefeicao.etapa = 'tutorial-diario-3';
+        renderizarSrMaca();
+      });
+      return;
+    }
+
+    if (etapa === 'tutorial-diario-3') {
+      balao.innerHTML = `
+        <div class="sr-maca-balao-topo">
+          <span class="sr-maca-badge-nome">📔 Como usar o Diário (3/3)</span>
+          <button type="button" class="sr-maca-btn-min" id="sr-maca-btn-minimizar" title="Minimizar assistente">—</button>
+        </div>
+        <h4 class="sr-maca-titulo">3. Montando alimentos e concluindo ✅</h4>
+        <p class="sr-maca-texto">Você pode pedir para eu montar a refeição com os pesos exatos ou clicar em <strong>"Alimentos (0)"</strong> na linha para buscar manualmente. Ao finalizar cada refeição, marque como <strong>Concluída</strong> para travar os macros dela!</p>
+        <div class="sr-maca-rodape">
+          <button type="button" class="sr-maca-btn" id="sr-maca-tutorial-voltar-p2">◀ Anterior</button>
+          <button type="button" class="sr-maca-btn primario" id="sr-maca-ref-sim">🍽️ Criar refeição</button>
+        </div>
+      `;
+      balao.querySelector('#sr-maca-tutorial-voltar-p2')?.addEventListener('click', () => {
+        estadoAssistenteRefeicao.etapa = 'tutorial-diario-2';
+        renderizarSrMaca();
+      });
       balao.querySelector('#sr-maca-ref-sim')?.addEventListener('click', () => {
         setTimeout(() => {
-          if (estadoAssistenteRefeicao.etapa === 'tutorial-diario-2') {
+          if (estadoAssistenteRefeicao.etapa === 'tutorial-diario-3') {
             estadoAssistenteRefeicao.qtdRefeicoes = lerQuantidadeRefeicoesAtualNoDiario();
             estadoAssistenteRefeicao.etapa = 'select-count';
             renderizarSrMaca();
